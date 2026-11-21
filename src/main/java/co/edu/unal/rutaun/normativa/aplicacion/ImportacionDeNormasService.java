@@ -264,11 +264,11 @@ public class ImportacionDeNormasService {
     }
     NormaLeida norma = leida.incorporacion().norma();
     return normas
-        .findByTipoAndNumeroAndAnioAndOrgano(
+        .findByTipoAndNumeroAndAnioAndOrganoClave(
             norma.identificacion().tipo().name(),
             norma.identificacion().numero(),
             norma.identificacion().anio(),
-            norma.identificacion().organo())
+            norma.identificacion().organo().clave())
         .isPresent();
   }
 
@@ -319,7 +319,8 @@ public class ImportacionDeNormasService {
                       programa ->
                           alcance.facultades().stream()
                               .anyMatch(
-                                  facultad -> facultad.nombre().equals(programa.getFacultad())))
+                                  facultad ->
+                                      facultad.codigo().equals(programa.getFacultadCodigo())))
                   .toList();
           case PROGRAMAS ->
               alcance.programas().stream().map(this::programaPorCodigo).distinct().toList();
@@ -390,6 +391,6 @@ public class ImportacionDeNormasService {
         + " de "
         + norma.identificacion().anio()
         + ", "
-        + norma.identificacion().organo();
+        + norma.identificacion().organo().nombre();
   }
 }
