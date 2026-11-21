@@ -254,8 +254,8 @@ class RestriccionesDeMateriaIntegracionTest {
                 + " datos) SELECT RANDOM_UUID(), norma_id, categoria, objeto, enunciado, fuente,"
                 + " vigente_desde_tipo, vigente_desde_fecha, vigente_desde_periodo,"
                 + " vigente_hasta_tipo, vigente_hasta_fecha, vigente_hasta_periodo, clasificacion,"
-                + " REPLACE(datos, ?, ?) FROM regla WHERE categoria = 'MATERIA'"
-                + " AND datos LIKE ?",
+                + " REPLACE(CAST(datos AS VARCHAR), ?, ?) FORMAT JSON FROM regla"
+                + " WHERE categoria = 'MATERIA' AND CAST(datos AS VARCHAR) LIKE ?",
             "Estructuras de Datos",
             nombre,
             "%" + materia.valor() + "%");
@@ -263,7 +263,7 @@ class RestriccionesDeMateriaIntegracionTest {
         "INSERT INTO regla_en_version (id, version_id, regla_id, estado) SELECT RANDOM_UUID(),"
             + " (SELECT id FROM version_consolidado WHERE programa_id = ? ORDER BY numero DESC"
             + " LIMIT 1), id, 'PROGRAMADA' FROM regla WHERE categoria = 'MATERIA'"
-            + " AND datos LIKE ?",
+            + " AND CAST(datos AS VARCHAR) LIKE ?",
         sistemas().valor(),
         "%" + nombre + "%");
     assertThat(copiadas).isPositive();

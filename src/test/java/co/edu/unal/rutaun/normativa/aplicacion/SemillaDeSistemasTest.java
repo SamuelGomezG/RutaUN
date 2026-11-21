@@ -10,6 +10,7 @@ import co.edu.unal.rutaun.normativa.dominio.ExpresionDeMaterias;
 import co.edu.unal.rutaun.normativa.dominio.ReglaEnVersion;
 import co.edu.unal.rutaun.normativa.dominio.TipoCargaPorPeriodo;
 import co.edu.unal.rutaun.normativa.dominio.Vigencia;
+import co.edu.unal.rutaun.normativa.persistencia.DatosDeReglaJson;
 import co.edu.unal.rutaun.normativa.persistencia.MateriaRepository;
 import co.edu.unal.rutaun.normativa.persistencia.NormaEntity;
 import co.edu.unal.rutaun.normativa.persistencia.NormaRepository;
@@ -22,6 +23,7 @@ import co.edu.unal.rutaun.normativa.persistencia.VersionDelConsolidadoRepository
 import co.edu.unal.rutaun.normativa.persistencia.VersionEntity;
 import co.edu.unal.rutaun.soporte.PruebaDeIntegracion;
 import co.edu.unal.rutaun.soporte.SoporteDeSemilla;
+import jakarta.persistence.EntityManager;
 import java.io.IOException;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -30,6 +32,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.hibernate.Session;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -37,6 +40,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Verifica que la semilla real de Sistemas se carga completa con el runner de desarrollo.
@@ -86,6 +91,7 @@ class SemillaDeSistemasTest {
   private final MateriaRepository materias;
   private final VersionDelConsolidadoRepository versiones;
   private final ReglaEnVersionRepository reglasEnVersion;
+  private final EntityManager em;
 
   /** Recibe los servicios y repositorios que Spring inyecta. */
   @Autowired
@@ -97,7 +103,8 @@ class SemillaDeSistemasTest {
       ReglaRepository reglas,
       MateriaRepository materias,
       VersionDelConsolidadoRepository versiones,
-      ReglaEnVersionRepository reglasEnVersion) {
+      ReglaEnVersionRepository reglasEnVersion,
+      EntityManager em) {
     this.programas = programas;
     this.normas = normas;
     this.programasGuardados = programasGuardados;
@@ -106,6 +113,7 @@ class SemillaDeSistemasTest {
     this.materias = materias;
     this.versiones = versiones;
     this.reglasEnVersion = reglasEnVersion;
+    this.em = em;
   }
 
   @BeforeEach
@@ -127,6 +135,29 @@ class SemillaDeSistemasTest {
     assertThat(vigente.getNumero()).isEqualTo(VERSIONES);
     assertThat(reglasEnVersion.findByVersionId(vigente.getId())).hasSize(REGLAS_DE_LA_VIGENTE);
     assertThat(normasDeLasReglasDe(vigente)).hasSize(NORMAS);
+  }
+
+  @Test
+  void tt04_lasReglasDeLaSemillaSeLeenIgualYSinCambios() {
+    cargarLaSemilla();
+    em.flush();
+    em.clear();
+
+    List<ReglaEntity> todas = reglas.findAll();
+    assertThat(todas)
+        .hasSize(REGLAS)
+        .allSatisfy(
+            regla -> assertThat(regla.getDatos().esquema()).isEqualTo(DatosDeReglaJson.ESQUEMA));
+
+    JsonMapper estricto =
+        JsonMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
+    List<?> crudos =
+        em.createNativeQuery("SELECT CAST(datos AS VARCHAR) FROM regla").getResultList();
+    assertThat(crudos)
+        .hasSize(REGLAS)
+        .allSatisfy(crudo -> assertThat(estricto.readTree(crudo.toString())).isNotNull());
+
+    assertThat(em.unwrap(Session.class).isDirty()).isFalse();
   }
 
   @Test

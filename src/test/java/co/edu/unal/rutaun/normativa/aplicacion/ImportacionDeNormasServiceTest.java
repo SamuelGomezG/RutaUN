@@ -700,7 +700,8 @@ class ImportacionDeNormasServiceTest {
 
     assertThat(resultado.creada()).isTrue();
     assertThat(resultado.versionesCreadas()).isEqualTo(1);
-    assertThat(normasGuardadas.findAll().get(0).getAlcanceDetalle()).contains("\"ING\"");
+    assertThat(normasGuardadas.findAll().get(0).getAlcanceDetalle().facultades())
+        .containsExactly("ING");
   }
 
   @Test
