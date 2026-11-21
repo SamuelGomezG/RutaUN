@@ -189,6 +189,21 @@ class ReglaCompletaIntegracionTest {
   }
 
   @Test
+  void tt04_unAlcanceConEsquemaDesconocidoNoMuestraElDetalle() {
+    ReglaId regla = idDeLaReglaDeCreditos();
+    jdbc.update(
+        "UPDATE norma SET alcance_detalle = '{\"esquema\":2,\"facultades\":[],\"programas\":[],"
+            + "\"exclusiones\":[],\"texto\":\"Texto de un esquema futuro\"}' FORMAT JSON"
+            + " WHERE id = (SELECT norma_id FROM regla WHERE id = ?)",
+        regla.valor());
+    entityManager.clear();
+
+    ReglaCompletaVista vista = consulta.regla(sistemas(), regla).orElseThrow();
+
+    assertThat(vista.detalleDelAlcance()).isEmpty();
+  }
+
+  @Test
   void uc06_ext8a_unaReglaSinAfectacionesTieneUnSoloPasoQueRige() {
     ReglaCompletaVista regla = consulta.regla(sistemas(), idDeLaReglaDeCreditos()).orElseThrow();
 
