@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import co.edu.unal.rutaun.compartido.EstadoRegla;
 import co.edu.unal.rutaun.normativa.persistencia.ColumnasDeMomento;
-import co.edu.unal.rutaun.normativa.persistencia.ConsolidadoRepository;
 import co.edu.unal.rutaun.normativa.persistencia.MateriaRepository;
 import co.edu.unal.rutaun.normativa.persistencia.NormaEntity;
 import co.edu.unal.rutaun.normativa.persistencia.NormaRepository;
@@ -54,7 +53,6 @@ class ImportacionDeNormasServiceTest {
   private final NormaRepository normasGuardadas;
   private final ReglaRepository reglas;
   private final MateriaRepository materiasGuardadas;
-  private final ConsolidadoRepository consolidados;
   private final VersionDelConsolidadoRepository versiones;
   private final ReglaEnVersionRepository reglasEnVersion;
   private final ProgramaRepository programasGuardados;
@@ -69,7 +67,6 @@ class ImportacionDeNormasServiceTest {
       NormaRepository normasGuardadas,
       ReglaRepository reglas,
       MateriaRepository materiasGuardadas,
-      ConsolidadoRepository consolidados,
       VersionDelConsolidadoRepository versiones,
       ReglaEnVersionRepository reglasEnVersion,
       ProgramaRepository programasGuardados,
@@ -79,7 +76,6 @@ class ImportacionDeNormasServiceTest {
     this.normasGuardadas = normasGuardadas;
     this.reglas = reglas;
     this.materiasGuardadas = materiasGuardadas;
-    this.consolidados = consolidados;
     this.versiones = versiones;
     this.reglasEnVersion = reglasEnVersion;
     this.programasGuardados = programasGuardados;
@@ -96,7 +92,6 @@ class ImportacionDeNormasServiceTest {
     assertThat(resultado.versionesCreadas()).isEqualTo(1);
     assertThat(normasGuardadas.findAll()).hasSize(1);
     assertThat(programasGuardados.findByCodigoSia("2879")).isPresent();
-    assertThat(consolidados.findAll()).hasSize(1);
     assertThat(reglas.findAll()).hasSize(20);
     assertThat(versiones.findAll()).hasSize(1);
     assertThat(reglasEnVersion.findAll()).hasSize(20);
