@@ -18,8 +18,6 @@ import co.edu.unal.rutaun.normativa.dominio.ReglaEnVersion;
 import co.edu.unal.rutaun.normativa.dominio.RevisionDelCatalogo;
 import co.edu.unal.rutaun.normativa.dominio.VersionDelConsolidado;
 import co.edu.unal.rutaun.normativa.dominio.Vigencia;
-import co.edu.unal.rutaun.normativa.persistencia.ConsolidadoEntity;
-import co.edu.unal.rutaun.normativa.persistencia.ConsolidadoRepository;
 import co.edu.unal.rutaun.normativa.persistencia.MateriaRepository;
 import co.edu.unal.rutaun.normativa.persistencia.NormaRepository;
 import co.edu.unal.rutaun.normativa.persistencia.ProgramaEntity;
@@ -66,7 +64,6 @@ public class ImportacionDeNormasService {
   private final NormaRepository normas;
   private final ReglaRepository reglas;
   private final MateriaRepository materias;
-  private final ConsolidadoRepository consolidados;
   private final VersionDelConsolidadoRepository versiones;
   private final ReglaEnVersionRepository reglasEnVersion;
   private final Clock reloj;
@@ -77,7 +74,6 @@ public class ImportacionDeNormasService {
       NormaRepository normas,
       ReglaRepository reglas,
       MateriaRepository materias,
-      ConsolidadoRepository consolidados,
       VersionDelConsolidadoRepository versiones,
       ReglaEnVersionRepository reglasEnVersion,
       Clock reloj) {
@@ -85,7 +81,6 @@ public class ImportacionDeNormasService {
     this.normas = ArgumentChecks.obligatorio(normas, "normas");
     this.reglas = ArgumentChecks.obligatorio(reglas, "reglas");
     this.materias = ArgumentChecks.obligatorio(materias, "materias");
-    this.consolidados = ArgumentChecks.obligatorio(consolidados, "consolidados");
     this.versiones = ArgumentChecks.obligatorio(versiones, "versiones");
     this.reglasEnVersion = ArgumentChecks.obligatorio(reglasEnVersion, "reglasEnVersion");
     this.reloj = ArgumentChecks.obligatorio(reloj, "reloj");
@@ -329,12 +324,6 @@ public class ImportacionDeNormasService {
       List<ReglaEnVersion> reglas,
       MotivoDeVersion motivo,
       LocalDate fecha) {
-    ConsolidadoEntity consolidado =
-        consolidados
-            .findByProgramaId(programa.getId())
-            .orElseGet(
-                () ->
-                    consolidados.save(new ConsolidadoEntity(UUID.randomUUID(), programa.getId())));
     Optional<VersionDelConsolidado> anterior =
         versiones.findTopByProgramaIdOrderByNumeroDesc(programa.getId()).map(this::cargarVersion);
     List<ReglaEnVersion> resultantes =
@@ -345,8 +334,7 @@ public class ImportacionDeNormasService {
         anterior
             .map(v -> v.siguiente(validado, motivo, fecha))
             .orElseGet(() -> VersionDelConsolidado.primera(validado, motivo, fecha));
-    VersionDelConsolidadoMapper.Filas filas =
-        VersionDelConsolidadoMapper.aEntidades(version, consolidado.getId());
+    VersionDelConsolidadoMapper.Filas filas = VersionDelConsolidadoMapper.aEntidades(version);
     versiones.save(filas.version());
     reglasEnVersion.saveAll(filas.reglasEnVersion());
   }
