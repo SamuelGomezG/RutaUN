@@ -105,6 +105,19 @@ class ImportacionDeNormasServiceTest {
   }
 
   @Test
+  void uc07_ext6b_importarUnaAfectacionAUnaReglaNoRegistradaSeRechaza() throws IOException {
+    cargarProgramas();
+
+    assertThatThrownBy(() -> importarNorma("json/invalidos/afecta-regla-no-registrada.json"))
+        .isInstanceOf(ArchivoDeNormativaInvalidoException.class)
+        .hasMessageContaining("no está registrada");
+
+    assertThat(normasGuardadas.findAll()).isEmpty();
+    assertThat(reglas.findAll()).isEmpty();
+    assertThat(versiones.findAll()).isEmpty();
+  }
+
+  @Test
   void uc07_hu03_t4_repetirLaCargaOmiteLaNormaYNoDuplicaVersiones() throws IOException {
     cargarProgramas();
     importarNorma();
