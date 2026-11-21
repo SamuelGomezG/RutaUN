@@ -2,27 +2,34 @@ package co.edu.unal.rutaun.soporte.demostraciones;
 
 import co.edu.unal.rutaun.compartido.Creditos;
 import co.edu.unal.rutaun.compartido.EstadoRegla;
+import co.edu.unal.rutaun.compartido.Momento;
 import co.edu.unal.rutaun.compartido.NormaId;
 import co.edu.unal.rutaun.compartido.ProgramaId;
 import co.edu.unal.rutaun.normativa.ClasificacionRegla;
 import co.edu.unal.rutaun.normativa.dominio.Afectacion;
 import co.edu.unal.rutaun.normativa.dominio.ConsolidadoValidado;
+import co.edu.unal.rutaun.normativa.dominio.ConsolidadosDePrueba;
 import co.edu.unal.rutaun.normativa.dominio.DatosDeRegla;
 import co.edu.unal.rutaun.normativa.dominio.Fuente;
 import co.edu.unal.rutaun.normativa.dominio.MotivoDeVersion;
 import co.edu.unal.rutaun.normativa.dominio.Regla;
 import co.edu.unal.rutaun.normativa.dominio.ReglaEnVersion;
 import co.edu.unal.rutaun.normativa.dominio.TipoAfectacion;
+import co.edu.unal.rutaun.normativa.dominio.Validacion;
+import co.edu.unal.rutaun.normativa.dominio.ValidadorDelConsolidado;
 import co.edu.unal.rutaun.normativa.dominio.VersionDelConsolidado;
+import co.edu.unal.rutaun.normativa.dominio.Vigencia;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Demostración ejecutable de TT-02-T8 (#152) y de la versión del plan (S19, #153). La primera parte
- * muestra que la misma regla tiene un estado en cada versión del consolidado sin reconstituirla. La
- * segunda muestra cuándo sube la versión del plan y cómo rechaza datos imposibles. No necesita
- * Spring ni base de datos; se ejecuta con {@code ./mvnw -q test-compile && java -cp
+ * Demostración ejecutable de TT-02-T8 (#152), de la versión del plan (S19, #153) y de TT-02-T9
+ * (#154): la primera parte muestra que la misma regla tiene un estado en cada versión del
+ * consolidado sin reconstituirla; la segunda, cuándo sube la versión del plan y cómo rechaza datos
+ * imposibles; la tercera, qué acepta o rechaza el validador del consolidado, único camino para
+ * producir un {@link co.edu.unal.rutaun.normativa.dominio.ConsolidadoValidado}. No necesita Spring
+ * ni base de datos; se ejecuta con {@code ./mvnw -q test-compile && java -cp
  * target/classes:target/test-classes
  * co.edu.unal.rutaun.soporte.demostraciones.DemostracionDeLaVersion}.
  */
@@ -47,13 +54,13 @@ public final class DemostracionDeLaVersion {
 
     VersionDelConsolidado v1 =
         VersionDelConsolidado.primera(
-            ConsolidadoValidado.paraImportacion(
+            ConsolidadosDePrueba.con(
                 programa, List.of(new ReglaEnVersion(regla, EstadoRegla.PROGRAMADA))),
             new MotivoDeVersion.PorIncorporacion(norma, "Demostración"),
             fecha);
     VersionDelConsolidado v2 =
         v1.siguiente(
-            ConsolidadoValidado.paraImportacion(
+            ConsolidadosDePrueba.con(
                 programa, List.of(new ReglaEnVersion(regla, EstadoRegla.VIGENTE))),
             new MotivoDeVersion.AutomaticoPorFecha(fecha.plusMonths(1)),
             fecha.plusMonths(1));
@@ -181,10 +188,48 @@ public final class DemostracionDeLaVersion {
                             new ReglaEnVersion(baseEstructura, EstadoRegla.VIGENTE)),
                         new MotivoDeVersion.PorIncorporacion(norma, "Demostración"),
                         dia))));
+
+    Regla maximo =
+        Regla.registrar(
+            "Máximo de créditos",
+            "El plan admite hasta 20 créditos por periodo.",
+            new Fuente(norma, "art. 2"),
+            Optional.empty(),
+            ClasificacionRegla.DEL_PLAN,
+            Optional.empty(),
+            new DatosDeRegla.DeOtraCategoria());
+    Vigencia permanente = new Vigencia(new Momento.EnFecha(fecha), Optional.empty());
+
+    System.out.println();
+    System.out.println("Validador del consolidado");
+    imprimirValidacion(
+        "Norma permanente",
+        ValidadorDelConsolidado.validar(
+            programa,
+            Optional.of(v2),
+            permanente,
+            List.of(new ReglaEnVersion(maximo, EstadoRegla.VIGENTE))));
+    Vigencia temporal =
+        new Vigencia(
+            new Momento.EnFecha(fecha), Optional.of(new Momento.EnFecha(fecha.plusYears(1))));
+    imprimirValidacion(
+        "Norma temporal",
+        ValidadorDelConsolidado.validar(
+            programa,
+            Optional.of(v2),
+            temporal,
+            List.of(new ReglaEnVersion(maximo, EstadoRegla.VIGENTE))));
+    imprimirValidacion(
+        "Regla ya en la versión anterior",
+        ValidadorDelConsolidado.validar(
+            programa,
+            Optional.of(v2),
+            permanente,
+            List.of(new ReglaEnVersion(regla, EstadoRegla.VIGENTE))));
   }
 
   private static ConsolidadoValidado consolidado(ProgramaId programa, ReglaEnVersion... reglas) {
-    return ConsolidadoValidado.paraImportacion(programa, List.of(reglas));
+    return ConsolidadosDePrueba.con(programa, List.of(reglas));
   }
 
   private static Regla regla(
@@ -209,6 +254,16 @@ public final class DemostracionDeLaVersion {
       System.out.println(etiqueta + ": aceptada (inesperado)");
     } catch (IllegalArgumentException e) {
       System.out.println(etiqueta + ": rechazada · " + e.getMessage());
+    }
+  }
+
+  private static void imprimirValidacion(String etiqueta, Validacion validacion) {
+    switch (validacion) {
+      case Validacion.Valido valido ->
+          System.out.println(
+              "  " + etiqueta + ": válido, " + valido.consolidado().reglas().size() + " reglas");
+      case Validacion.Invalido invalido ->
+          System.out.println("  " + etiqueta + ": no se crea la versión. " + invalido.motivos());
     }
   }
 
