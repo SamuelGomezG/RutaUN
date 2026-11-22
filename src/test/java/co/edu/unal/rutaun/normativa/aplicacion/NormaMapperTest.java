@@ -11,11 +11,13 @@ import co.edu.unal.rutaun.normativa.TipoAlcance;
 import co.edu.unal.rutaun.normativa.TipoDeEfecto;
 import co.edu.unal.rutaun.normativa.TipoNorma;
 import co.edu.unal.rutaun.normativa.dominio.Alcance;
+import co.edu.unal.rutaun.normativa.dominio.DatosDeRegla;
 import co.edu.unal.rutaun.normativa.dominio.Facultad;
 import co.edu.unal.rutaun.normativa.dominio.IdentificacionNorma;
 import co.edu.unal.rutaun.normativa.dominio.NivelDeOrgano;
 import co.edu.unal.rutaun.normativa.dominio.Norma;
 import co.edu.unal.rutaun.normativa.dominio.Organo;
+import co.edu.unal.rutaun.normativa.dominio.Regla;
 import co.edu.unal.rutaun.normativa.dominio.Vigencia;
 import co.edu.unal.rutaun.normativa.persistencia.AlcanceJson;
 import co.edu.unal.rutaun.normativa.persistencia.ColumnasDeMomento;
@@ -55,9 +57,11 @@ class NormaMapperTest {
   @AfterEach
   void limpiar() {
     if (normaId != null) {
-      normas.deleteById(normaId);
+      jdbc.update("DELETE FROM norma WHERE CAST(id AS VARCHAR) = ?", normaId.toString());
     }
-    normas.deleteAllById(idsGuardados);
+    for (UUID id : idsGuardados) {
+      jdbc.update("DELETE FROM norma WHERE CAST(id AS VARCHAR) = ?", id.toString());
+    }
     idsGuardados.clear();
   }
 
@@ -88,7 +92,7 @@ class NormaMapperTest {
                 "Aplica a tres programas, salvo uno."));
     normaId = original.id().valor();
 
-    normas.save(NormaMapper.aEntidad(original));
+    normas.save(NormaMapper.aEntidad(original, List.of()));
     NormaEntity leida = normas.findById(normaId).orElseThrow();
     Norma reconstruida = NormaMapper.aDominio(leida);
 
@@ -113,7 +117,7 @@ class NormaMapperTest {
                 TipoAlcance.TODOS, Set.of(), Set.of(), Set.of(), "Aplica a todos los programas."));
     normaId = original.id().valor();
 
-    normas.save(NormaMapper.aEntidad(original));
+    normas.save(NormaMapper.aEntidad(original, List.of()));
     NormaEntity leida = normas.findById(normaId).orElseThrow();
     Norma reconstruida = NormaMapper.aDominio(leida);
 
@@ -156,7 +160,7 @@ class NormaMapperTest {
             new Alcance(TipoAlcance.TODOS, Set.of(), Set.of(), Set.of(), "Todos"));
     normaId = original.id().valor();
 
-    normas.save(NormaMapper.aEntidad(original));
+    normas.save(NormaMapper.aEntidad(original, List.of()));
 
     String crudo =
         jdbc.queryForObject(
@@ -202,7 +206,7 @@ class NormaMapperTest {
 
     for (Norma original : List.of(ambosPorPeriodo, mixta)) {
       idsGuardados.add(original.id().valor());
-      normas.save(NormaMapper.aEntidad(original));
+      normas.save(NormaMapper.aEntidad(original, List.of()));
       NormaEntity leida = normas.findById(original.id().valor()).orElseThrow();
 
       assertThat(NormaMapper.aDominio(leida)).usingRecursiveComparison().isEqualTo(original);
@@ -227,7 +231,7 @@ class NormaMapperTest {
                 TipoAlcance.TODOS, Set.of(), Set.of(), Set.of(), "Aplica a todos los programas."));
     normaId = original.id().valor();
 
-    normas.save(NormaMapper.aEntidad(original));
+    normas.save(NormaMapper.aEntidad(original, List.of()));
     NormaEntity leida = normas.findById(normaId).orElseThrow();
     Norma reconstruida = NormaMapper.aDominio(leida);
 
@@ -239,6 +243,17 @@ class NormaMapperTest {
     assertThat(leida.getOrganoNivel()).isEqualTo("FACULTAD");
     assertThat(leida.getOrganoFacultadCodigo()).isEqualTo("ING");
     assertThat(leida.getOrganoClave()).isEqualTo("CONSEJO DE FACULTAD DE INGENIERIA|ING");
+  }
+
+  @Test
+  void tt04_unaReglaDeOtraNormaNoSeGuardaEnEsta() {
+    Norma norma = ReglasDePrueba.normaNueva();
+    Norma otra = ReglasDePrueba.normaNueva();
+    Regla regla = ReglasDePrueba.regla(otra, new DatosDeRegla.DeOtraCategoria());
+
+    assertThatThrownBy(() -> NormaMapper.aEntidad(norma, List.of(regla)))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("tiene como fuente la norma");
   }
 
   private static String numeroUnico() {
@@ -262,6 +277,7 @@ class NormaMapperTest {
         null,
         null,
         tipoAlcance,
-        alcanceJson);
+        alcanceJson,
+        List.of());
   }
 }

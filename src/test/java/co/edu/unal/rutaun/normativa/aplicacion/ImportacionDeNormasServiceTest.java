@@ -12,7 +12,6 @@ import co.edu.unal.rutaun.normativa.persistencia.ProgramaRepository;
 import co.edu.unal.rutaun.normativa.persistencia.ReglaEnVersionEntity;
 import co.edu.unal.rutaun.normativa.persistencia.ReglaEnVersionRepository;
 import co.edu.unal.rutaun.normativa.persistencia.ReglaEntity;
-import co.edu.unal.rutaun.normativa.persistencia.ReglaRepository;
 import co.edu.unal.rutaun.normativa.persistencia.VersionDelConsolidadoRepository;
 import co.edu.unal.rutaun.normativa.persistencia.VersionEntity;
 import co.edu.unal.rutaun.soporte.PruebaDeIntegracion;
@@ -51,7 +50,6 @@ class ImportacionDeNormasServiceTest {
   private final ImportacionDeProgramasService programas;
   private final ImportacionDeNormasService normas;
   private final NormaRepository normasGuardadas;
-  private final ReglaRepository reglas;
   private final MateriaRepository materiasGuardadas;
   private final VersionDelConsolidadoRepository versiones;
   private final ReglaEnVersionRepository reglasEnVersion;
@@ -65,7 +63,6 @@ class ImportacionDeNormasServiceTest {
       ImportacionDeProgramasService programas,
       ImportacionDeNormasService normas,
       NormaRepository normasGuardadas,
-      ReglaRepository reglas,
       MateriaRepository materiasGuardadas,
       VersionDelConsolidadoRepository versiones,
       ReglaEnVersionRepository reglasEnVersion,
@@ -74,7 +71,6 @@ class ImportacionDeNormasServiceTest {
     this.programas = programas;
     this.normas = normas;
     this.normasGuardadas = normasGuardadas;
-    this.reglas = reglas;
     this.materiasGuardadas = materiasGuardadas;
     this.versiones = versiones;
     this.reglasEnVersion = reglasEnVersion;
@@ -92,7 +88,7 @@ class ImportacionDeNormasServiceTest {
     assertThat(resultado.versionesCreadas()).isEqualTo(1);
     assertThat(normasGuardadas.findAll()).hasSize(1);
     assertThat(programasGuardados.findByCodigoSia("2879")).isPresent();
-    assertThat(reglas.findAll()).hasSize(20);
+    assertThat(reglaCuenta()).isEqualTo(20);
     assertThat(versiones.findAll()).hasSize(1);
     assertThat(reglasEnVersion.findAll()).hasSize(20);
     assertThat(reglasEnVersion.findAll()).extracting(fila -> fila.getEstado()).contains("VIGENTE");
@@ -108,7 +104,7 @@ class ImportacionDeNormasServiceTest {
         .hasMessageContaining("no está registrada");
 
     assertThat(normasGuardadas.findAll()).isEmpty();
-    assertThat(reglas.findAll()).isEmpty();
+    assertThat(reglaCuenta()).isZero();
     assertThat(versiones.findAll()).isEmpty();
   }
 
@@ -132,7 +128,7 @@ class ImportacionDeNormasServiceTest {
     cargarProgramas();
     importarNorma("semilla/acuerdo-003a-2022.json");
     long normasAntes = normasGuardadas.count();
-    long reglasAntes = reglas.count();
+    long reglasAntes = reglaCuenta();
     long versionesAntes = versiones.count();
     String json =
         leer("json/invalidos/afecta-regla-no-registrada.json")
@@ -149,7 +145,7 @@ class ImportacionDeNormasServiceTest {
     assertThat(resultado.creada()).isFalse();
     assertThat(resultado.versionesCreadas()).isZero();
     assertThat(normasGuardadas.count()).isEqualTo(normasAntes);
-    assertThat(reglas.count()).isEqualTo(reglasAntes);
+    assertThat(reglaCuenta()).isEqualTo(reglasAntes);
     assertThat(versiones.count()).isEqualTo(versionesAntes);
   }
 
@@ -249,7 +245,7 @@ class ImportacionDeNormasServiceTest {
     List<VersionEntity> ordenadas = versionesOrdenadas();
 
     assertThat(normasGuardadas.count()).isEqualTo(3);
-    assertThat(reglas.count()).isEqualTo(276);
+    assertThat(reglaCuenta()).isEqualTo(276);
     assertThat(ordenadas).hasSize(3);
     assertThat(reglasPorVersion()).containsEntry(1, 20).containsEntry(2, 27).containsEntry(3, 276);
     assertThat(ordenadas)
@@ -261,8 +257,8 @@ class ImportacionDeNormasServiceTest {
         .hasValueSatisfying(vigente -> assertThat(vigente.getNumero()).isEqualTo(3));
 
     Set<UUID> normasDeLaVigente =
-        reglas.findAllById(idsDeReglas(ordenadas.get(2))).stream()
-            .map(ReglaEntity::getNormaId)
+        normasGuardadas.findDeLasReglas(idsDeReglas(ordenadas.get(2))).stream()
+            .map(NormaEntity::getId)
             .collect(Collectors.toSet());
     assertThat(normasDeLaVigente).hasSize(3);
   }
@@ -364,7 +360,7 @@ class ImportacionDeNormasServiceTest {
         .hasMessageContaining("periodo");
 
     assertThat(normasGuardadas.count()).isZero();
-    assertThat(reglas.count()).isZero();
+    assertThat(reglaCuenta()).isZero();
   }
 
   private String leer(String archivo) throws IOException {
@@ -394,7 +390,8 @@ class ImportacionDeNormasServiceTest {
 
     assertThat(resultado.creada()).isTrue();
     NormaEntity guardada = normasGuardadas.findAll().getFirst();
-    List<ReglaEntity> reglasGuardadas = reglas.findAll();
+    List<ReglaEntity> reglasGuardadas =
+        normasGuardadas.findAll().stream().flatMap(norma -> norma.getReglas().stream()).toList();
     assertThat(reglasGuardadas).hasSize(1);
     assertThat(reglasGuardadas.getFirst().getNormaAfectadaId()).isEqualTo(guardada.getId());
   }
@@ -573,7 +570,7 @@ class ImportacionDeNormasServiceTest {
         .hasMessageContaining("es temporal");
 
     assertThat(normasGuardadas.findAll()).isEmpty();
-    assertThat(reglas.findAll()).isEmpty();
+    assertThat(normasGuardadas.findAll().stream().flatMap(n -> n.getReglas().stream())).isEmpty();
     assertThat(versiones.findAll()).isEmpty();
   }
 
@@ -587,7 +584,7 @@ class ImportacionDeNormasServiceTest {
         .hasMessageContaining("una regla temporal no puede ser regla del plan");
 
     assertThat(normasGuardadas.findAll()).isEmpty();
-    assertThat(reglas.findAll()).isEmpty();
+    assertThat(normasGuardadas.findAll().stream().flatMap(n -> n.getReglas().stream())).isEmpty();
     assertThat(versiones.findAll()).isEmpty();
   }
 
@@ -601,6 +598,10 @@ class ImportacionDeNormasServiceTest {
 
     assertThat(segunda.creada()).isFalse();
     assertThat(segunda.versionesCreadas()).isZero();
+  }
+
+  private long reglaCuenta() {
+    return em.createQuery("select count(r) from ReglaEntity r", Long.class).getSingleResult();
   }
 
   private void cargarProgramas() throws IOException {

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * TT-04-T6 (#145): los datos de una regla viajan de un record de persistencia a la columna {@code
@@ -22,8 +23,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 abstract class ColumnaJsonIdaYVueltaBase {
 
   @Autowired private NormaRepository normas;
-  @Autowired private ReglaRepository reglas;
   @Autowired private JdbcTemplate jdbc;
+  @Autowired private TransactionTemplate transaccion;
 
   @Value("${spring.datasource.url}")
   private String urlDeLaBase;
@@ -38,10 +39,10 @@ abstract class ColumnaJsonIdaYVueltaBase {
   @AfterEach
   void limpiar() {
     if (reglaId != null) {
-      reglas.deleteById(reglaId);
+      jdbc.update("DELETE FROM regla WHERE CAST(id AS VARCHAR) = ?", reglaId.toString());
     }
     if (normaId != null) {
-      normas.deleteById(normaId);
+      jdbc.update("DELETE FROM norma WHERE CAST(id AS VARCHAR) = ?", normaId.toString());
     }
   }
 
@@ -54,12 +55,19 @@ abstract class ColumnaJsonIdaYVueltaBase {
   void tt04_columnaJsonIdaYVuelta() {
     DatosDeReglaJson original =
         new DatosDeReglaJson.CargaPorPeriodoJson(DatosDeReglaJson.ESQUEMA, 10, "MINIMO");
-    NormaEntity norma = normas.save(nuevaNorma());
+    ReglaEntity regla = nuevaRegla(original);
+    NormaEntity norma = normas.save(nuevaNorma(List.of(regla)));
     normaId = norma.getId();
-    ReglaEntity regla = reglas.save(nuevaRegla(normaId, original));
     reglaId = regla.getId();
 
-    DatosDeReglaJson leido = reglas.findById(reglaId).orElseThrow().getDatos();
+    DatosDeReglaJson leido =
+        transaccion.execute(
+            estado ->
+                normas.findById(normaId).orElseThrow().getReglas().stream()
+                    .filter(guardada -> guardada.getId().equals(reglaId))
+                    .findFirst()
+                    .orElseThrow()
+                    .getDatos());
     String crudo =
         jdbc.queryForObject(
             "SELECT CAST(datos AS VARCHAR(2000)) FROM regla WHERE id = ?", String.class, reglaId);
@@ -85,7 +93,7 @@ abstract class ColumnaJsonIdaYVueltaBase {
         columna);
   }
 
-  private static NormaEntity nuevaNorma() {
+  private static NormaEntity nuevaNorma(List<ReglaEntity> reglas) {
     return new NormaEntity(
         UUID.randomUUID(),
         "ACUERDO",
@@ -101,13 +109,13 @@ abstract class ColumnaJsonIdaYVueltaBase {
         null,
         null,
         "PROGRAMAS",
-        new AlcanceJson(AlcanceJson.ESQUEMA, List.of(), List.of(), List.of(), null));
+        new AlcanceJson(AlcanceJson.ESQUEMA, List.of(), List.of(), List.of(), null),
+        reglas);
   }
 
-  private static ReglaEntity nuevaRegla(UUID normaId, DatosDeReglaJson datos) {
+  private static ReglaEntity nuevaRegla(DatosDeReglaJson datos) {
     return new ReglaEntity(
         UUID.randomUUID(),
-        normaId,
         "CARGA_POR_PERIODO",
         "Carga mínima",
         "La carga mínima es de 10 créditos.",
