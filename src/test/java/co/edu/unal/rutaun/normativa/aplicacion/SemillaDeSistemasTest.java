@@ -17,7 +17,6 @@ import co.edu.unal.rutaun.normativa.persistencia.NormaEntity;
 import co.edu.unal.rutaun.normativa.persistencia.NormaRepository;
 import co.edu.unal.rutaun.normativa.persistencia.ProgramaRepository;
 import co.edu.unal.rutaun.normativa.persistencia.ReglaEnVersionEntity;
-import co.edu.unal.rutaun.normativa.persistencia.ReglaEnVersionRepository;
 import co.edu.unal.rutaun.normativa.persistencia.ReglaEntity;
 import co.edu.unal.rutaun.normativa.persistencia.VersionDelConsolidadoRepository;
 import co.edu.unal.rutaun.normativa.persistencia.VersionEntity;
@@ -90,7 +89,6 @@ class SemillaDeSistemasTest {
   private final NormaRepository normasGuardadas;
   private final MateriaRepository materias;
   private final VersionDelConsolidadoRepository versiones;
-  private final ReglaEnVersionRepository reglasEnVersion;
   private final EntityManager em;
 
   /** Recibe los servicios y repositorios que Spring inyecta. */
@@ -102,7 +100,6 @@ class SemillaDeSistemasTest {
       NormaRepository normasGuardadas,
       MateriaRepository materias,
       VersionDelConsolidadoRepository versiones,
-      ReglaEnVersionRepository reglasEnVersion,
       EntityManager em) {
     this.programas = programas;
     this.normas = normas;
@@ -110,7 +107,6 @@ class SemillaDeSistemasTest {
     this.normasGuardadas = normasGuardadas;
     this.materias = materias;
     this.versiones = versiones;
-    this.reglasEnVersion = reglasEnVersion;
     this.em = em;
   }
 
@@ -131,7 +127,7 @@ class SemillaDeSistemasTest {
 
     VersionEntity vigente = versionVigente();
     assertThat(vigente.getNumero()).isEqualTo(VERSIONES);
-    assertThat(reglasEnVersion.findByVersionId(vigente.getId())).hasSize(REGLAS_DE_LA_VIGENTE);
+    assertThat(vigente.getReglasEnVersion()).hasSize(REGLAS_DE_LA_VIGENTE);
     assertThat(normasDeLasReglasDe(vigente)).hasSize(NORMAS);
   }
 
@@ -281,10 +277,8 @@ class SemillaDeSistemasTest {
         normasGuardadas.count(),
         reglaCuenta(),
         ordenadas.size(),
-        reglasEnVersion.count(),
-        ordenadas.stream()
-            .map(version -> reglasEnVersion.findByVersionId(version.getId()).size())
-            .toList(),
+        ordenadas.stream().mapToLong(version -> version.getReglasEnVersion().size()).sum(),
+        ordenadas.stream().map(version -> version.getReglasEnVersion().size()).toList(),
         materias.count());
   }
 
@@ -315,7 +309,7 @@ class SemillaDeSistemasTest {
 
   private Set<UUID> normasDeLasReglasDe(VersionEntity version) {
     Set<UUID> reglaIds =
-        reglasEnVersion.findByVersionId(version.getId()).stream()
+        version.getReglasEnVersion().stream()
             .map(ReglaEnVersionEntity::getReglaId)
             .collect(Collectors.toSet());
     return normasGuardadas.findDeLasReglas(reglaIds).stream()
@@ -325,7 +319,7 @@ class SemillaDeSistemasTest {
 
   private List<ReglaEnVersion> reglasDeLaVersion(VersionEntity version) {
     Map<UUID, EstadoRegla> estados =
-        reglasEnVersion.findByVersionId(version.getId()).stream()
+        version.getReglasEnVersion().stream()
             .collect(
                 Collectors.toMap(
                     ReglaEnVersionEntity::getReglaId,
