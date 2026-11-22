@@ -37,7 +37,7 @@ public interface NormaRepository extends Repository<NormaEntity, UUID> {
   /**
    * Dice si alguna norma contiene esa regla.
    *
-   * <p>UC07 ext. 6b (#143): reemplaza la consulta que hacía {@code ReglaRepository}, que ya no
+   * <p>UC07 ext. 6b (#143): reemplaza la consulta que hacía el repositorio de reglas, que ya no
    * existe.
    */
   boolean existsByReglasId(UUID reglaId);
