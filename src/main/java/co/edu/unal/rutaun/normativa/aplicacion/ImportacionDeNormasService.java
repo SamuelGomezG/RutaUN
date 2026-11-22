@@ -3,6 +3,7 @@ package co.edu.unal.rutaun.normativa.aplicacion;
 import co.edu.unal.rutaun.compartido.CodigoMateria;
 import co.edu.unal.rutaun.compartido.EstadoRegla;
 import co.edu.unal.rutaun.compartido.Momento;
+import co.edu.unal.rutaun.compartido.NormaId;
 import co.edu.unal.rutaun.compartido.ProgramaId;
 import co.edu.unal.rutaun.normativa.dominio.Afectacion;
 import co.edu.unal.rutaun.normativa.dominio.Alcance;
@@ -20,11 +21,13 @@ import co.edu.unal.rutaun.normativa.dominio.ValidadorDelConsolidado;
 import co.edu.unal.rutaun.normativa.dominio.VersionDelConsolidado;
 import co.edu.unal.rutaun.normativa.dominio.Vigencia;
 import co.edu.unal.rutaun.normativa.persistencia.MateriaRepository;
+import co.edu.unal.rutaun.normativa.persistencia.NormaEntity;
 import co.edu.unal.rutaun.normativa.persistencia.NormaRepository;
 import co.edu.unal.rutaun.normativa.persistencia.ProgramaEntity;
 import co.edu.unal.rutaun.normativa.persistencia.ProgramaRepository;
+import co.edu.unal.rutaun.normativa.persistencia.ReglaEnVersionEntity;
 import co.edu.unal.rutaun.normativa.persistencia.ReglaEnVersionRepository;
-import co.edu.unal.rutaun.normativa.persistencia.ReglaRepository;
+import co.edu.unal.rutaun.normativa.persistencia.ReglaEntity;
 import co.edu.unal.rutaun.normativa.persistencia.VersionDelConsolidadoRepository;
 import co.edu.unal.rutaun.normativa.persistencia.VersionEntity;
 import co.edu.unal.rutaun.utilidades.ArgumentChecks;
@@ -32,6 +35,7 @@ import java.io.InputStream;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -65,7 +69,6 @@ public class ImportacionDeNormasService {
 
   private final ProgramaRepository programas;
   private final NormaRepository normas;
-  private final ReglaRepository reglas;
   private final MateriaRepository materias;
   private final VersionDelConsolidadoRepository versiones;
   private final ReglaEnVersionRepository reglasEnVersion;
@@ -75,14 +78,12 @@ public class ImportacionDeNormasService {
   public ImportacionDeNormasService(
       ProgramaRepository programas,
       NormaRepository normas,
-      ReglaRepository reglas,
       MateriaRepository materias,
       VersionDelConsolidadoRepository versiones,
       ReglaEnVersionRepository reglasEnVersion,
       Clock reloj) {
     this.programas = ArgumentChecks.obligatorio(programas, "programas");
     this.normas = ArgumentChecks.obligatorio(normas, "normas");
-    this.reglas = ArgumentChecks.obligatorio(reglas, "reglas");
     this.materias = ArgumentChecks.obligatorio(materias, "materias");
     this.versiones = ArgumentChecks.obligatorio(versiones, "versiones");
     this.reglasEnVersion = ArgumentChecks.obligatorio(reglasEnVersion, "reglasEnVersion");
@@ -180,8 +181,7 @@ public class ImportacionDeNormasService {
 
   private void guardar(Norma norma, List<Regla> reglasDeLaNorma, List<Materia> materiasNuevas) {
     materias.saveAll(materiasNuevas.stream().map(MateriaMapper::aEntidad).toList());
-    normas.save(NormaMapper.aEntidad(norma));
-    reglas.saveAll(reglasDeLaNorma.stream().map(ReglaMapper::aEntidad).toList());
+    normas.save(NormaMapper.aEntidad(norma, reglasDeLaNorma));
   }
 
   /**
@@ -254,7 +254,7 @@ public class ImportacionDeNormasService {
   private ValidadorDeIncorporacion.ResultadoDeValidacion exigirReglasAfectadasRegistradas(
       IncorporacionJsonReader.ResultadoDeLectura lectura, boolean normaYaRegistrada) {
     return ValidadorDeIncorporacion.validar(
-        lectura, normaYaRegistrada ? id -> true : id -> reglas.existsById(id.valor()));
+        lectura, normaYaRegistrada ? id -> true : id -> normas.existsByReglasId(id.valor()));
   }
 
   /** Dice si la lectura identifica una norma ya registrada por su tipo, número, año y órgano. */
@@ -375,12 +375,15 @@ public class ImportacionDeNormasService {
       Optional<VersionDelConsolidado> anterior, ConsolidadoValidado validado) {}
 
   private VersionDelConsolidado cargarVersion(VersionEntity entidad) {
-    List<co.edu.unal.rutaun.normativa.persistencia.ReglaEnVersionEntity> filas =
-        reglasEnVersion.findByVersionId(entidad.getId());
-    List<UUID> ids = filas.stream().map(fila -> fila.getReglaId()).toList();
-    Map<UUID, co.edu.unal.rutaun.normativa.persistencia.ReglaEntity> reglasPorId =
-        reglas.findAllById(ids).stream()
-            .collect(Collectors.toMap(regla -> regla.getId(), regla -> regla));
+    List<ReglaEnVersionEntity> filas = reglasEnVersion.findByVersionId(entidad.getId());
+    List<UUID> ids = filas.stream().map(ReglaEnVersionEntity::getReglaId).toList();
+    Map<UUID, Regla> reglasPorId = new HashMap<>();
+    for (NormaEntity norma : normas.findDeLasReglas(ids)) {
+      NormaId normaId = new NormaId(norma.getId());
+      for (ReglaEntity regla : norma.getReglas()) {
+        reglasPorId.put(regla.getId(), ReglaMapper.aDominio(regla, normaId));
+      }
+    }
     return VersionDelConsolidadoMapper.aDominio(entidad, filas, reglasPorId);
   }
 
