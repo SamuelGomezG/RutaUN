@@ -1,0 +1,27 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Establecer el build de referencia (baseline) sin cambios": [
+      {
+        "executionId": "d99262da-01a1-40f7-96ef-47e96aaccdd6",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796182827044
+      },
+      {
+        "executionId": "f1cfb202-8959-46cb-98cc-66ea97b3333d",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796184023183
+      },
+      {
+        "executionId": "150cd92d-10f5-49ad-ad74-c20ec9e58ecb",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796184188888
+      },
+      {
+        "executionId": "150cd92d-10f5-49ad-ad74-c20ec9e58ecb",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796184697984
+      }
+    ]
+  }
+}
