@@ -67,7 +67,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Recordatorio: fijar JDK 21 (ver Overview) antes de `./mvnw`.
   - _Requisitos: 8.9 (JDK 21, `./mvnw clean verify`); rutaun-contexto.md, CONTRIBUTING.md_
 
-- [ ] 2. Añadir `EstudianteId` al módulo `compartido`
+- [x] 2. Añadir `EstudianteId` al módulo `compartido`
   - Crear `src/main/java/co/edu/unal/rutaun/compartido/EstudianteId.java`: `record` inmutable
     `EstudianteId(UUID valor)` validado con `ArgumentChecks.obligatorio(valor, "valor")` y fábrica
     `nuevo()` que genera un `UUID.randomUUID()` (simetría con `ProgramaId`).
@@ -76,7 +76,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 1.3, 7.1; Design › Data Models (`EstudianteId`), Design Decisions (`EstudianteId` en `compartido`); SUP-2, SUP-7_
 
-- [ ] 3. Extender la fachada `ConsultaNormativaFacade` con la exigencia de libre elección (commit de `normativa`, 1/5)
+- [x] 3. Extender la fachada `ConsultaNormativaFacade` con la exigencia de libre elección (commit de `normativa`, 1/5)
   - Añadir a la interfaz de la raíz de `normativa`
     (`src/main/java/co/edu/unal/rutaun/normativa/ConsultaNormativaFacade.java`) el método
     **explícito** (sin `default`, para obligar a la implementación real a proveerlo):
@@ -88,7 +88,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 3.3, 4.1–4.3; Design › Adición mínima a `normativa`, Design Decisions (exigencia expuesta por la fachada); SUP-5, I6, I8_
 
-- [ ] 4. Implementar la exigencia en `ConsultaNormativaService` (commit de `normativa`, 2/5)
+- [x] 4. Implementar la exigencia en `ConsultaNormativaService` (commit de `normativa`, 2/5)
   - En `src/main/java/co/edu/unal/rutaun/normativa/aplicacion/ConsultaNormativaService.java`,
     implementar `exigenciaDeLibreEleccion(ProgramaId)`: reconocer el `ComponenteDeLibreEleccion` del
     consolidado vigente (lógica que el servicio ya usa en `categoria(...)`) y exponer
@@ -99,7 +99,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 3.3, 4.1–4.3; Design › Adición mínima a `normativa`; SUP-5, I6, I8_
 
-- [ ] 5. Actualizar los dobles e implementadores de `ConsultaNormativaFacade` en pruebas (commit de `normativa`, 3/5)
+- [x] 5. Actualizar los dobles e implementadores de `ConsultaNormativaFacade` en pruebas (commit de `normativa`, 3/5)
   - Añadir el nuevo método a **todas** las implementaciones de la fachada, para que la suite compile:
     - `src/test/java/co/edu/unal/rutaun/soporte/ConsultaNormativaFalsa.java` (doble compartido; debe
       permitir configurar exigencia presente/ausente para las pruebas 8.2 y 8.5).
@@ -115,7 +115,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 3.3, 4; Design › Adición mínima a `normativa` (implementaciones que hay que actualizar)_
 
-- [ ] 6. Prueba unitaria de `exigenciaDeLibreEleccion` en `ConsultaNormativaService` (commit de `normativa`, 4/5)
+- [x] 6. Prueba unitaria de `exigenciaDeLibreEleccion` en `ConsultaNormativaService` (commit de `normativa`, 4/5)
   - Escribir la prueba unitaria de `ConsultaNormativaService.exigenciaDeLibreEleccion(ProgramaId)`
     (en el paquete espejo de pruebas de `normativa.aplicacion`), cubriendo los tres casos con datos
     sintéticos (Requisito 7.3 / I5), ya sea en un método único o separada en métodos claramente
@@ -134,7 +134,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 3.3, 4.1–4.3, 7.3; Design › Adición mínima a `normativa`; SUP-5, I5, I6, I8_
 
-- [ ] 7. Ejecutar las pruebas de `normativa` para cerrar el commit del módulo (commit de `normativa`, 5/5)
+- [x] 7. Ejecutar las pruebas de `normativa` para cerrar el commit del módulo (commit de `normativa`, 5/5)
   - Ejecutar las pruebas del módulo `normativa` para confirmar que el **commit lógico separable de
     `normativa`** (tareas 3–6) queda en verde antes de pasar a `avance`, p. ej.
     `./mvnw test -Dtest="ConsultaNormativaServiceTest,ConsultaNormativaServiceIntegracionTest,ConsultaDeReglasOrchestratorTest,ConsultaDeRestriccionesOrchestratorTest,ReglasDelProgramaEstadosTest"`
@@ -144,7 +144,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Recordatorio: fijar JDK 21 (ver Overview) antes de `./mvnw`.
   - _Requisitos: 3.3, 4.1–4.3, 8.9; Design › Adición mínima a `normativa` (grupo de commit separable)_
 
-- [ ] 8. Crear el puerto de identidad en `puertos` y el adaptador provisional en `avance`
+- [x] 8. Crear el puerto de identidad en `puertos` y el adaptador provisional en `avance`
   - **Ubicación ya decidida** (no requiere análisis): la **interfaz del puerto**
     `IdentidadDelEstudiante` vive en `puertos`; el **adaptador provisional**
     `IdentidadFijaDeDesarrollo` vive en el módulo **`avance`** (p. ej. `avance.aplicacion` o la raíz
@@ -168,7 +168,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 7.1; Design › Puerto de identidad, `IdentidadFijaDeDesarrollo` (condición 2), Design Decisions (puerto en `puertos`); SUP-2, SUP-3_
 
-- [ ] 9. Verificar la ubicación decidida con `ModulosTest` (sin ciclo tras el adaptador)
+- [x] 9. Verificar la ubicación decidida con `ModulosTest` (sin ciclo tras el adaptador)
   - Ejecutar `./mvnw test -Dtest=ModulosTest` para confirmar que la ubicación decidida en la tarea 8
     (interfaz en `puertos`, adaptador en `avance`) **no introduce ciclo** ni violación de fronteras de
     módulo. Esta es la verificación del riesgo de ciclo asociado a la ubicación del adaptador.
@@ -178,7 +178,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Recordatorio: fijar JDK 21 (ver Overview) antes de `./mvnw`.
   - _Requisitos: 7.1; Design › Architecture › condición 1 (`ModulosTest`)_
 
-- [ ] 10. Declarar el `package-info.java` del módulo `avance` (antes del dominio)
+- [x] 10. Declarar el `package-info.java` del módulo `avance` (antes del dominio)
   - Crear `src/main/java/co/edu/unal/rutaun/avance/package-info.java` con
     `@ApplicationModule(displayName = "Avance", allowedDependencies = {...})`. El `avance`
     `allowedDependencies` incluye: `normativa`, `periodoencurso`, `compartido`, `utilidades` y
@@ -191,7 +191,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso (por la creación del `package-info.java`).
   - _Requisitos: 7.1; Design › Architecture › condición 1, Overview, Design Decisions (extensibilidad)_
 
-- [ ] 11. Verificar las fronteras del módulo con `ModulosTest` (tras el `package-info`)
+- [x] 11. Verificar las fronteras del módulo con `ModulosTest` (tras el `package-info`)
   - Ejecutar `./mvnw test -Dtest=ModulosTest` (y, si aplica, `CapasTest`, `NombresTest`,
     `EntidadesTest`) para confirmar que, con el `package-info.java` y sus `allowedDependencies` ya
     declarados, las fronteras de módulo completas (incluida la dependencia `avance → puertos`), capas,
@@ -202,7 +202,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Recordatorio: fijar JDK 21 (ver Overview) antes de `./mvnw`.
   - _Requisitos: 7.1; Design › Architecture › condición 1 (`ModulosTest`, `CapasTest`, `NombresTest`, `EntidadesTest`)_
 
-- [ ] 12. Implementar los value objects del dominio de `avance`
+- [x] 12. Implementar los value objects del dominio de `avance`
   - En `avance.dominio` crear: `LibreEleccionAprobada(Creditos creditos)` (valida en el constructor
     compacto; `suma(Creditos)` delega en `Creditos.suma`, Requisito 6.1);
     `LibreEleccionEnCurso(Creditos creditos, PeriodoAcademico periodo)` con
@@ -216,7 +216,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 1.2, 5.1, 6.1, 7.2; Design › Value objects del dominio; S10, I5_
 
-- [ ] 13. Implementar el agregado raíz `AvanceDeLibreEleccion`
+- [x] 13. Implementar el agregado raíz `AvanceDeLibreEleccion`
   - En `avance.dominio`, crear la raíz con campos `estudiante` (`EstudianteId`), `programa`
     (`ProgramaId`), `aprobados` (`LibreEleccionAprobada`), `enCurso`
     (`Optional<LibreEleccionEnCurso>`), `versionConsolidado` (`OptionalInt`). Métodos puros:
@@ -235,7 +235,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 1.1, 1.2, 1.3, 1.4, 3.1, 3.4, 4, 5.1, 5.3, 6.1, 7.2; Design › `AvanceDeLibreEleccion`; S10, I5, GE 4_
 
-- [ ] 14. Pruebas unitarias del dominio de `avance`
+- [x] 14. Pruebas unitarias del dominio de `avance`
   - En el paquete espejo de pruebas de `avance.dominio`, escribir pruebas por ejemplo con datos
     sintéticos y nombres con id del SRS:
     - `uc03_ext4b_excedenteSobreLaExigenciaSeCalcula` — cálculo del excedente frente a la exigencia
@@ -250,7 +250,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 8.2, 8.4, 8.6, 7.3; Design › Testing Strategy › Pruebas por requisito; I5_
 
-- [ ] 15. Implementar la persistencia de `avance` y las migraciones Flyway
+- [x] 15. Implementar la persistencia de `avance` y las migraciones Flyway
   - En `avance.persistencia`, crear `AvanceDeLibreEleccionEntity implements Persistable<UUID>` con el
     patrón `@Id UUID id` + `@Transient boolean nueva` + `@PostPersist @PostLoad marcarComoGuardada()`
     (como `ProgramaEntity`/`IncidenteEntity`, `EntidadesTest`), columnas `estudiante_id`,
@@ -272,7 +272,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 1.3, 4, 7.1, 7.2; Design › Persistencia, Entidad JPA y patrón de concurrencia, Flyway migration (condición 4); EntidadesTest_
 
-- [ ] 16. Implementar el servicio de aplicación `RegistroDeLibreEleccionService`
+- [x] 16. Implementar el servicio de aplicación `RegistroDeLibreEleccionService`
   - En `avance.aplicacion`, crear el `@Service` con inyección solo por constructor (`final`,
     `ArgumentChecks.obligatorio`) de `IdentidadDelEstudiante`, `ConsultaNormativaFacade`,
     `PeriodoEnCursoFacade` y `AvanceDeLibreEleccionRepository`; `@Transactional` en los métodos que
@@ -293,7 +293,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 1.1, 1.2, 1.3, 1.4, 3.1, 3.4, 4, 5.1, 5.2, 5.3, 6.1, 6.3, 7.1, 7.2; Design › Aplicación, Resultados sellados, Design Decisions (reutilizar id, toString seguro)_
 
-- [ ] 17. Pruebas unitarias del servicio de aplicación
+- [x] 17. Pruebas unitarias del servicio de aplicación
   - Con Mockito y dobles (según `docs/proceso/pruebas.md`): `ConsultaNormativaFalsa` con y sin
     consolidado, `PeriodoEnCursoFacade` con periodo fijo y un `IdentidadDelEstudiante` falso con
     `EstudianteId`+`ProgramaId` sintéticos. Escribir:
@@ -306,7 +306,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 8.3, 8.5, 7.3; Design › Testing Strategy; ext. 2c, ext. 4b, I5_
 
-- [ ] 18. Implementar el parser `ParseoDeCreditos` y su prueba unitaria directa
+- [x] 18. Implementar el parser `ParseoDeCreditos` y su prueba unitaria directa
   - Crear `ParseoDeCreditos` (sin framework, en `avance.web` o paquete de apoyo de la capa web) que
     convierte `String` → `Creditos` válido o un error de validación (`Optional<Creditos>` o resultado
     sellado con el mensaje «se requiere un entero mayor o igual a 0»), rechazando negativo, decimal,
@@ -319,7 +319,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 2.1, 2.2, 2.3, 6.2, 8.1, 7.3; Design › Parseo del entero (Requisito 8.1), Design Decisions (validación en el borde)_
 
-- [ ] 19. Implementar el controlador web y la plantilla Thymeleaf
+- [x] 19. Implementar el controlador web y la plantilla Thymeleaf
   - Crear `AvanceDeLibreEleccionController` (`@Controller`) con las rutas:
     `GET /estudiante/avance/libre-eleccion` (muestra créditos actuales —0 si no hay, Requisito 1.4— y
     el estado de excedente **derivado del avance guardado en cada GET**, Requisito 3.1),
@@ -337,7 +337,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 1.1, 1.2, 1.4, 2.1, 2.2, 3.1, 4, 5.1, 6.1, 6.2, 7.1; Design › Web, Rutas, Plantilla Thymeleaf; SUP-8, GE 5_
 
-- [ ] 20. Prueba web con MockMvc
+- [x] 20. Prueba web con MockMvc
   - Escribir `uc03_hu03_formularioSenalaInvalidoMuestraExcedenteYBloqueo` con MockMvc que verifica el
     comportamiento visible: el campo inválido señalado, el `Excedente_De_Libre_Eleccion` mostrado y el
     mensaje de bloqueo. Sustituir la identidad con un `@Bean @Primary IdentidadDelEstudiante` de prueba
@@ -346,7 +346,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 8.7, 2.1, 3.1, 5.1, 7.3; Design › Testing Strategy; I5_
 
-- [ ] 21. Prueba de integración de extremo a extremo en H2
+- [x] 21. Prueba de integración de extremo a extremo en H2
   - Escribir `uc03_hu03_registroDeExtremoAExtremoEnH2`, etiquetada `@Tag("integracion")`, que recorre
     un flujo completo de registro con persistencia real (H2 en memoria) bajo el perfil **`test`**,
     usando el **adaptador provisional** `IdentidadFijaDeDesarrollo` (disponible por `@Profile("test")`)
@@ -360,7 +360,7 @@ Convenciones transversales que cada tarea respeta cuando aplica:
   - Ejecutar `./mvnw spotless:apply` como último sub-paso.
   - _Requisitos: 8.8, 7.3; GE 1, GE 4; Design › Testing Strategy (integración y perfil `test`); I5_
 
-- [ ] 22. Verificación final y inventario de cambios por módulo
+- [x] 22. Verificación final y inventario de cambios por módulo
   - Ejecutar la suite completa con `./mvnw clean verify` sobre JDK 21 y confirmar que pasa
     (Requisito 8.9). Esta tarea solo ejecuta comandos (no necesita `spotless:apply`).
   - Producir la **lista de archivos modificados agrupada por módulo** (inventario para revisión y

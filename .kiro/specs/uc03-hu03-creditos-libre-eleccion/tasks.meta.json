@@ -22,6 +22,293 @@
         "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
         "timestamp": 1796184697984
       }
+    ],
+    "2. Añadir `EstudianteId` al módulo `compartido`": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796216294248
+      },
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796216534370
+      }
+    ],
+    "3. Extender la fachada `ConsultaNormativaFacade` con la exigencia de libre elección (commit de `normativa`, 1/5)": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796216538352
+      },
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796216767960
+      }
+    ],
+    "4. Implementar la exigencia en `ConsultaNormativaService` (commit de `normativa`, 2/5)": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796216772500
+      },
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796216880360
+      }
+    ],
+    "5. Actualizar los dobles e implementadores de `ConsultaNormativaFacade` en pruebas (commit de `normativa`, 3/5)": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796216884555
+      },
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796217090654
+      }
+    ],
+    "6. Prueba unitaria de `exigenciaDeLibreEleccion` en `ConsultaNormativaService` (commit de `normativa`, 4/5)": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796217094653
+      },
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796217632363
+      }
+    ],
+    "7. Ejecutar las pruebas de `normativa` para cerrar el commit del módulo (commit de `normativa`, 5/5)": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796217636155
+      },
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796217940558
+      }
+    ],
+    "8. Crear el puerto de identidad en `puertos` y el adaptador provisional en `avance`": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796217946517
+      },
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796218082446
+      }
+    ],
+    "9. Verificar la ubicación decidida con `ModulosTest` (sin ciclo tras el adaptador)": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796218085915
+      },
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796218236859
+      }
+    ],
+    "10. Declarar el `package-info.java` del módulo `avance` (antes del dominio)": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796218240251
+      },
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796218378449
+      }
+    ],
+    "11. Verificar las fronteras del módulo con `ModulosTest` (tras el `package-info`)": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796218383758
+      },
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796219096484
+      }
+    ],
+    "12. Implementar los value objects del dominio de `avance`": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796219102445
+      },
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796219216179
+      }
+    ],
+    "13. Implementar el agregado raíz `AvanceDeLibreEleccion`": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796219220178
+      },
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796219355720
+      }
+    ],
+    "14. Pruebas unitarias del dominio de `avance`": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796219360423
+      },
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796219659712
+      }
+    ],
+    "15. Implementar la persistencia de `avance` y las migraciones Flyway": [
+      {
+        "executionId": "70b4702f-911f-48d9-8d7f-7f7dcb338e87",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796219663996
+      },
+      {
+        "executionId": "ac8835a5-b1c5-403b-9868-c88348b2e4fa",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796220158500
+      },
+      {
+        "executionId": "ac8835a5-b1c5-403b-9868-c88348b2e4fa",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796220832068
+      }
+    ],
+    "16. Implementar el servicio de aplicación `RegistroDeLibreEleccionService`": [
+      {
+        "executionId": "ac8835a5-b1c5-403b-9868-c88348b2e4fa",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796220840320
+      },
+      {
+        "executionId": "ac8835a5-b1c5-403b-9868-c88348b2e4fa",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796221038933
+      }
+    ],
+    "17. Pruebas unitarias del servicio de aplicación": [
+      {
+        "executionId": "ac8835a5-b1c5-403b-9868-c88348b2e4fa",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796221043187
+      },
+      {
+        "executionId": "ac8835a5-b1c5-403b-9868-c88348b2e4fa",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796221408177
+      }
+    ],
+    "18. Implementar el parser `ParseoDeCreditos` y su prueba unitaria directa": [
+      {
+        "executionId": "ac8835a5-b1c5-403b-9868-c88348b2e4fa",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796221411871
+      },
+      {
+        "executionId": "ac8835a5-b1c5-403b-9868-c88348b2e4fa",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796221775551
+      }
+    ],
+    "19. Implementar el controlador web y la plantilla Thymeleaf": [
+      {
+        "executionId": "ac8835a5-b1c5-403b-9868-c88348b2e4fa",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796221779938
+      },
+      {
+        "executionId": "ac8835a5-b1c5-403b-9868-c88348b2e4fa",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796222419749
+      }
+    ],
+    "20. Prueba web con MockMvc": [
+      {
+        "executionId": "ac8835a5-b1c5-403b-9868-c88348b2e4fa",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796222423955
+      },
+      {
+        "executionId": "ac8835a5-b1c5-403b-9868-c88348b2e4fa",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796222864870
+      }
+    ],
+    "21. Prueba de integración de extremo a extremo en H2": [
+      {
+        "executionId": "ac8835a5-b1c5-403b-9868-c88348b2e4fa",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796222868401
+      },
+      {
+        "executionId": "f229426f-4d16-4676-8356-f942c70d4100",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796227829265
+      },
+      {
+        "executionId": "f229426f-4d16-4676-8356-f942c70d4100",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796227832762
+      },
+      {
+        "executionId": "f229426f-4d16-4676-8356-f942c70d4100",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796228040718
+      }
+    ],
+    "22. Verificación final y inventario de cambios por módulo": [
+      {
+        "executionId": "f229426f-4d16-4676-8356-f942c70d4100",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796228049118
+      },
+      {
+        "executionId": "f229426f-4d16-4676-8356-f942c70d4100",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796228709833
+      },
+      {
+        "executionId": "f229426f-4d16-4676-8356-f942c70d4100",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796228713676
+      },
+      {
+        "executionId": "f229426f-4d16-4676-8356-f942c70d4100",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796229810281
+      },
+      {
+        "executionId": "f229426f-4d16-4676-8356-f942c70d4100",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796229813772
+      },
+      {
+        "executionId": "f229426f-4d16-4676-8356-f942c70d4100",
+        "chatSessionId": "sess_c478e36d-1ad7-46e6-ad8b-e3039a7404f3",
+        "timestamp": 1796230283926
+      }
     ]
   }
 }

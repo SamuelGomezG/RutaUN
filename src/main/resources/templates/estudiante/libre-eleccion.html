@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8"/>
+    <title>Mis créditos de libre elección · RutaUN</title>
+  </head>
+  <body>
+    <h1>Registrar créditos de libre elección</h1>
+
+    <!--/* Feedback de la acción recién ejecutada (flash tras el PRG). Solo informa. */-->
+    <p th:if="${registrado}">Registro guardado.</p>
+    <p th:if="${bloqueo}" class="bloqueo" th:text="${bloqueo}">
+      No se puede registrar la libre elección en curso del periodo: hay una por actualizar.
+    </p>
+
+    <!--/* Validación de campo: señala el campo inválido y conserva el valor escrito (Requisitos
+           2.1, 2.2, 6.2). El avance guardado no cambió. */-->
+    <p th:if="${campoInvalido}" class="campo-invalido">
+      <span th:text="'El campo ' + ${campoInvalido} + ': ' + ${mensajeInvalido}">
+        El campo creditosAprobados: se requiere un entero mayor o igual a 0
+      </span>
+    </p>
+
+    <!--/* Estado de excedente derivado del avance guardado en cada GET (Requisito 3.1). */-->
+    <section class="estado-exigencia">
+      <div th:if="${estadoExigencia == 'EXCEDENTE'}" class="excedente">
+        <p>
+          <span>Excedente_De_Libre_Eleccion:</span>
+          <strong th:text="${excedente}">0</strong>
+        </p>
+        <p>Para el plan solo se cuentan los créditos de libre elección exigidos.</p>
+      </div>
+      <p th:if="${estadoExigencia == 'DENTRO'}" class="dentro-de-la-exigencia">
+        Los créditos registrados están dentro de la exigencia de libre elección.
+      </p>
+      <p th:if="${estadoExigencia == 'NO_DISPONIBLE'}" class="exigencia-no-disponible">
+        Todavía no se conoce cuántos créditos de libre elección exige tu programa, así que no se
+        calcula un excedente. Los créditos que registres se guardan igual.
+      </p>
+    </section>
+
+    <!--/* Créditos de libre elección aprobados (Requisito 1.1: reemplaza). */-->
+    <form method="post" th:action="@{/estudiante/avance/libre-eleccion/aprobados}">
+      <p>
+        <label>Créditos de libre elección aprobados
+          <input type="text" name="creditosAprobados"
+                 th:value="${campoInvalido == 'creditosAprobados' ? valorInvalido : ''}"/>
+        </label>
+      </p>
+      <p><button type="submit">Registrar aprobados</button></p>
+    </form>
+
+    <!--/* Créditos de libre elección en curso del periodo (Requisito 1.2, 5). */-->
+    <form method="post" th:action="@{/estudiante/avance/libre-eleccion/en-curso}">
+      <p>
+        <label>Créditos de libre elección en curso
+          <input type="text" name="creditosEnCurso"
+                 th:value="${campoInvalido == 'creditosEnCurso' ? valorInvalido : ''}"/>
+        </label>
+      </p>
+      <p><button type="submit">Registrar en curso</button></p>
+    </form>
+
+    <!--/* Materia fuera de la malla contada como libre elección (Requisito 6.1: suma). */-->
+    <form method="post" th:action="@{/estudiante/avance/libre-eleccion/materia-fuera-de-la-malla}">
+      <p>
+        <label>Créditos de una materia fuera de la malla contada como libre elección
+          <input type="text" name="creditosMateriaFuera"
+                 th:value="${campoInvalido == 'creditosMateriaFuera' ? valorInvalido : ''}"/>
+        </label>
+      </p>
+      <p><button type="submit">Sumar materia fuera de la malla</button></p>
+    </form>
+
+    <!--/* Aviso de lo que RutaUN no verifica (regla de oro 5). Una vez por página. */-->
+    <div th:replace="~{layout/aviso-no-verifica :: aviso}"></div>
+  </body>
+</html>
