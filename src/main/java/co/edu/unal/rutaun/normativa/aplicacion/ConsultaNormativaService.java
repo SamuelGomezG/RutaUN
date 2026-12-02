@@ -1,6 +1,7 @@
 package co.edu.unal.rutaun.normativa.aplicacion;
 
 import co.edu.unal.rutaun.compartido.CodigoMateria;
+import co.edu.unal.rutaun.compartido.Creditos;
 import co.edu.unal.rutaun.compartido.EstadoRegla;
 import co.edu.unal.rutaun.compartido.ProgramaId;
 import co.edu.unal.rutaun.compartido.ReglaId;
@@ -326,6 +327,31 @@ public class ConsultaNormativaService implements ConsultaNormativaFacade {
             nombres.get(materia),
             restricciones,
             noCursable));
+  }
+
+  @Override
+  public Optional<Creditos> exigenciaDeLibreEleccion(ProgramaId programa) {
+    ArgumentChecks.obligatorio(programa, "programa");
+    Optional<VersionEntity> encontrada =
+        versiones.findTopByProgramaIdOrderByNumeroDesc(programa.valor());
+    if (encontrada.isEmpty()) {
+      return Optional.empty();
+    }
+    VersionEntity version = encontrada.get();
+    List<UUID> idsMostrados = new ArrayList<>();
+    for (ReglaEnVersionEntity fila : reglasEnVersion.findByVersionId(version.getId())) {
+      if (seMuestra(EstadoRegla.valueOf(fila.getEstado()))) {
+        idsMostrados.add(fila.getReglaId());
+      }
+    }
+    for (ReglaEntity fila : reglas.findAllById(idsMostrados)) {
+      Regla regla = ReglaMapper.aDominio(fila);
+      if (regla.datos() instanceof DatosDeRegla.DeComponente datos
+          && datos.componente() instanceof ComponenteDeLibreEleccion componente) {
+        return Optional.of(componente.exigencia().exigidos());
+      }
+    }
+    return Optional.empty();
   }
 
   /**

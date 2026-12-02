@@ -1,6 +1,7 @@
 package co.edu.unal.rutaun.normativa;
 
 import co.edu.unal.rutaun.compartido.CodigoMateria;
+import co.edu.unal.rutaun.compartido.Creditos;
 import co.edu.unal.rutaun.compartido.ProgramaId;
 import co.edu.unal.rutaun.compartido.ReglaId;
 import java.util.List;
@@ -58,4 +59,11 @@ public interface ConsultaNormativaFacade {
    * está cargado, no tiene una versión vigente del consolidado o la materia no figura en ella.
    */
   Optional<RestriccionesDeMateriaVista> restriccionesDe(ProgramaId programa, CodigoMateria materia);
+
+  /**
+   * La exigencia de créditos de libre elección del consolidado vigente del programa (UC03-HU03,
+   * Requisito 3.3). Vacío si el programa no tiene un consolidado vigente o si este no tiene
+   * componente de libre elección.
+   */
+  Optional<Creditos> exigenciaDeLibreEleccion(ProgramaId programa);
 }

@@ -1,6 +1,7 @@
 package co.edu.unal.rutaun.soporte;
 
 import co.edu.unal.rutaun.compartido.CodigoMateria;
+import co.edu.unal.rutaun.compartido.Creditos;
 import co.edu.unal.rutaun.compartido.EstadoRegla;
 import co.edu.unal.rutaun.compartido.ProgramaId;
 import co.edu.unal.rutaun.compartido.ReglaId;
@@ -114,8 +115,33 @@ public final class ConsultaNormativaFalsa implements ConsultaNormativaFacade {
 
   private final boolean conReglas;
 
+  /**
+   * Exigencia de libre elección configurable (UC03-HU03, Requisito 3.3). Por defecto ausente, para
+   * que las pruebas que no la usan no la vean; las pruebas 8.2 y 8.5 la fijan con {@link
+   * #conExigenciaDeLibreEleccion(Creditos)} o {@link #sinExigenciaDeLibreEleccion()}.
+   */
+  private Optional<Creditos> exigenciaDeLibreEleccion = Optional.empty();
+
   private ConsultaNormativaFalsa(boolean conReglas) {
     this.conReglas = conReglas;
+  }
+
+  /**
+   * Fija una exigencia de libre elección presente (UC03-HU03, Requisito 3.3, prueba 8.2) y devuelve
+   * esta fachada para encadenar.
+   */
+  public ConsultaNormativaFalsa conExigenciaDeLibreEleccion(Creditos exigencia) {
+    this.exigenciaDeLibreEleccion = Optional.of(exigencia);
+    return this;
+  }
+
+  /**
+   * Deja la exigencia de libre elección ausente (UC03-HU03, Requisito 4, prueba 8.5) y devuelve
+   * esta fachada para encadenar.
+   */
+  public ConsultaNormativaFalsa sinExigenciaDeLibreEleccion() {
+    this.exigenciaDeLibreEleccion = Optional.empty();
+    return this;
   }
 
   private static ConsolidadoVista consolidado() {
@@ -383,6 +409,11 @@ public final class ConsultaNormativaFalsa implements ConsultaNormativaFacade {
                       Optional.of(fuente("1", "art. 2"))))));
     }
     return Optional.empty();
+  }
+
+  @Override
+  public Optional<Creditos> exigenciaDeLibreEleccion(ProgramaId programa) {
+    return SISTEMAS.equals(programa) ? exigenciaDeLibreEleccion : Optional.empty();
   }
 
   private static ExpresionVista.Materia materiaDePrueba(String codigo, String nombre) {
