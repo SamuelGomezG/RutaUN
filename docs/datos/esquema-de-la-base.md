@@ -121,6 +121,7 @@ Tres cosas que no se deducen del esquema:
 | --- | --- |
 | `db/migration/V1__esquema.sql` | Las siete tablas de Normativa |
 | `db/migration/V2__incidente.sql` | `incidente` |
+| `db/migration/V3__momentos.sql` | Cada momento (vigencia propia e inicio de la afectación) como periodo o fecha, y la norma afectada con su llave foránea |
 | `db/migration/V4__alinear_con_el_diseno.sql` | Restricciones de unicidad y llaves foráneas, el día de la versión automática y el retiro de `consolidado` |
 | `src/test/resources/db/humo/V0__humo.sql` | La tabla `humo`. Solo existe con el perfil `test` |
 
