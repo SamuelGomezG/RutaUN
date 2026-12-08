@@ -213,8 +213,9 @@ public class ImportacionDeNormasService {
   }
 
   /**
-   * La llave {@code norma_afectada_id} exige una norma real. Mientras #182 resuelve la norma
-   * citada, solo se admite el artículo de la misma norma o de una ya guardada.
+   * La llave {@code norma_afectada_id} exige una norma real. Mientras #182 no resuelva la norma
+   * citada, solo se admite el artículo de la misma norma: para otra, el lector calcula su id a
+   * partir de la identificación y no coincide con el UUID con que se guardó la norma importada.
    */
   private void exigirQueLasNormasAfectadasExistan(NormaLeida norma, List<Regla> reglas) {
     for (Regla regla : reglas) {
