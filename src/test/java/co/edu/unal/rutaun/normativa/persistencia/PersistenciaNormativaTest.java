@@ -183,6 +183,8 @@ class PersistenciaNormativaTest {
                         "MODIFICA",
                         UUID.randomUUID(),
                         null,
+                        null,
+                        null,
                         null)))
         .isInstanceOf(DataIntegrityViolationException.class)
         .hasMessageContaining("FK_REGLA_AFECTADA");
@@ -206,6 +208,8 @@ class PersistenciaNormativaTest {
                 null,
                 null,
                 null,
+                null,
+                null,
                 null));
     ReglaEntity afectante =
         reglas.save(
@@ -221,6 +225,8 @@ class PersistenciaNormativaTest {
                 "INFORMATIVA",
                 "MODIFICA",
                 afectada.getId(),
+                null,
+                null,
                 null,
                 null));
     vaciarMemoria();
