@@ -16,12 +16,14 @@ import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.MigrationInfo;
 import org.flywaydb.core.api.MigrationVersion;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
  * RNF-1 de #142: la migración que alinea el esquema conserva una base ya cargada y llena el día de
  * las versiones automáticas por fecha. Sin Spring: H2 en memoria y Flyway a mano.
  */
+@Tag("integracion")
 class MigracionAlinearEsquemaTest {
 
   private final String url =
