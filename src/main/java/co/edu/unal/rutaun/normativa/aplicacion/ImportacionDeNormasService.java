@@ -96,8 +96,10 @@ public class ImportacionDeNormasService {
    */
   @Transactional
   public ResultadoDeImportacionDeNormas importar(InputStream entrada) {
+    IncorporacionJsonReader.ResultadoDeLectura lectura = IncorporacionJsonReader.leer(entrada);
+    boolean normaYaRegistrada = normaYaRegistrada(lectura);
     var valida =
-        switch (exigirReglasAfectadasRegistradas(IncorporacionJsonReader.leer(entrada))) {
+        switch (exigirReglasAfectadasRegistradas(lectura, normaYaRegistrada)) {
           case ValidadorDeIncorporacion.ResultadoDeValidacion.Invalida invalida ->
               throw new ArchivoDeNormativaInvalidoException(String.join(" ", invalida.motivos()));
           case ValidadorDeIncorporacion.ResultadoDeValidacion.ReglaAfectadaNoRegistrada
@@ -113,13 +115,7 @@ public class ImportacionDeNormasService {
     IncorporacionLeida incorporacion = valida.incorporacion();
     NormaLeida normaLeida = incorporacion.norma();
     String identificacion = identificacion(normaLeida);
-    if (normas
-        .findByTipoAndNumeroAndAnioAndOrgano(
-            normaLeida.identificacion().tipo().name(),
-            normaLeida.identificacion().numero(),
-            normaLeida.identificacion().anio(),
-            normaLeida.identificacion().organo())
-        .isPresent()) {
+    if (normaYaRegistrada) {
       return new ResultadoDeImportacionDeNormas(false, identificacion, 0, false);
     }
 
@@ -240,7 +236,9 @@ public class ImportacionDeNormasService {
   }
 
   /**
-   * Valida la incorporación y exige que toda regla afectada por otra ya esté registrada.
+   * Valida la incorporación y exige que toda regla afectada por otra ya esté registrada, salvo que
+   * la norma ya estuviera registrada (UC07 ext. 4c): en ese caso la carga se omite sin revalidar
+   * las reglas del archivo.
    *
    * <p>UC07 ext. 6b. Mientras el lector no resuelva la regla real (#182), deriva el identificador
    * de la regla afectada de su norma, su artículo y su objeto, y ese identificador no coincide con
@@ -248,8 +246,24 @@ public class ImportacionDeNormasService {
    * ValidadorDeIncorporacion.ResultadoDeValidacion.ReglaAfectadaNoRegistrada}.
    */
   private ValidadorDeIncorporacion.ResultadoDeValidacion exigirReglasAfectadasRegistradas(
-      IncorporacionJsonReader.ResultadoDeLectura lectura) {
-    return ValidadorDeIncorporacion.validar(lectura, id -> reglas.existsById(id.valor()));
+      IncorporacionJsonReader.ResultadoDeLectura lectura, boolean normaYaRegistrada) {
+    return ValidadorDeIncorporacion.validar(
+        lectura, normaYaRegistrada ? id -> true : id -> reglas.existsById(id.valor()));
+  }
+
+  /** Dice si la lectura identifica una norma ya registrada por su tipo, número, año y órgano. */
+  private boolean normaYaRegistrada(IncorporacionJsonReader.ResultadoDeLectura lectura) {
+    if (!(lectura instanceof IncorporacionJsonReader.ResultadoDeLectura.Leida leida)) {
+      return false;
+    }
+    NormaLeida norma = leida.incorporacion().norma();
+    return normas
+        .findByTipoAndNumeroAndAnioAndOrgano(
+            norma.identificacion().tipo().name(),
+            norma.identificacion().numero(),
+            norma.identificacion().anio(),
+            norma.identificacion().organo())
+        .isPresent();
   }
 
   private static List<ReglaEnVersion> conSuEstado(
