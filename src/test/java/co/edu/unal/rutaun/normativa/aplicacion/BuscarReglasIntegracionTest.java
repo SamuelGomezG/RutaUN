@@ -114,7 +114,10 @@ class BuscarReglasIntegracionTest {
         regla.valor(),
         sistemas().valor());
     jdbc.update(
-        "UPDATE regla SET vigente_desde = ?, vigente_hasta = ?, clasificacion = ? WHERE id = ?",
+        "UPDATE regla SET vigente_desde_tipo = 'FECHA', vigente_desde_fecha = ?,"
+            + " vigente_desde_periodo = NULL, vigente_hasta_tipo = 'FECHA',"
+            + " vigente_hasta_fecha = ?, vigente_hasta_periodo = NULL, clasificacion = ?"
+            + " WHERE id = ?",
         LocalDate.of(2020, 1, 1),
         hasta,
         "INFORMATIVA",
@@ -136,12 +139,16 @@ class BuscarReglasIntegracionTest {
         regla.valor(),
         sistemas().valor());
     jdbc.update(
-        "UPDATE regla SET vigente_desde = NULL, vigente_hasta = NULL, clasificacion = ?"
+        "UPDATE regla SET vigente_desde_tipo = NULL, vigente_desde_fecha = NULL,"
+            + " vigente_desde_periodo = NULL, vigente_hasta_tipo = NULL,"
+            + " vigente_hasta_fecha = NULL, vigente_hasta_periodo = NULL, clasificacion = ?"
             + " WHERE id = ?",
         "INFORMATIVA",
         regla.valor());
     jdbc.update(
-        "UPDATE norma SET vigente_hasta = ? WHERE id = (SELECT norma_id FROM regla WHERE id = ?)",
+        "UPDATE norma SET vigente_hasta_tipo = 'FECHA', vigente_hasta_fecha = ?,"
+            + " vigente_hasta_periodo = NULL WHERE id ="
+            + " (SELECT norma_id FROM regla WHERE id = ?)",
         hasta,
         regla.valor());
     entityManager.flush();
@@ -152,7 +159,9 @@ class BuscarReglasIntegracionTest {
   private void laNormaDeLaReglaVenceEl(ReglaId regla, LocalDate hasta) {
     entityManager.flush();
     jdbc.update(
-        "UPDATE norma SET vigente_hasta = ? WHERE id = (SELECT norma_id FROM regla WHERE id = ?)",
+        "UPDATE norma SET vigente_hasta_tipo = 'FECHA', vigente_hasta_fecha = ?,"
+            + " vigente_hasta_periodo = NULL WHERE id ="
+            + " (SELECT norma_id FROM regla WHERE id = ?)",
         hasta,
         regla.valor());
     entityManager.flush();

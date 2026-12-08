@@ -248,9 +248,12 @@ class RestriccionesDeMateriaIntegracionTest {
     entityManager.flush();
     int copiadas =
         jdbc.update(
-            "INSERT INTO regla (id, norma_id, categoria, objeto, enunciado, fuente, vigente_desde,"
-                + " vigente_hasta, clasificacion, datos) SELECT RANDOM_UUID(), norma_id, categoria,"
-                + " objeto, enunciado, fuente, vigente_desde, vigente_hasta, clasificacion,"
+            "INSERT INTO regla (id, norma_id, categoria, objeto, enunciado, fuente,"
+                + " vigente_desde_tipo, vigente_desde_fecha, vigente_desde_periodo,"
+                + " vigente_hasta_tipo, vigente_hasta_fecha, vigente_hasta_periodo, clasificacion,"
+                + " datos) SELECT RANDOM_UUID(), norma_id, categoria, objeto, enunciado, fuente,"
+                + " vigente_desde_tipo, vigente_desde_fecha, vigente_desde_periodo,"
+                + " vigente_hasta_tipo, vigente_hasta_fecha, vigente_hasta_periodo, clasificacion,"
                 + " REPLACE(datos, ?, ?) FROM regla WHERE categoria = 'MATERIA'"
                 + " AND datos LIKE ?",
             "Estructuras de Datos",
@@ -300,8 +303,10 @@ class RestriccionesDeMateriaIntegracionTest {
   private void laReglaTieneVigenciaPropia(UUID regla, LocalDate desde, LocalDate hasta) {
     entityManager.flush();
     jdbc.update(
-        "UPDATE regla SET vigente_desde = ?, vigente_hasta = ?, clasificacion = 'INFORMATIVA'"
-            + " WHERE id = ?",
+        "UPDATE regla SET vigente_desde_tipo = 'FECHA', vigente_desde_fecha = ?,"
+            + " vigente_desde_periodo = NULL, vigente_hasta_tipo = 'FECHA',"
+            + " vigente_hasta_fecha = ?, vigente_hasta_periodo = NULL,"
+            + " clasificacion = 'INFORMATIVA' WHERE id = ?",
         desde,
         hasta,
         regla);
@@ -314,7 +319,9 @@ class RestriccionesDeMateriaIntegracionTest {
     entityManager.flush();
     jdbc.update("UPDATE regla SET clasificacion = 'INFORMATIVA' WHERE id = ?", regla);
     jdbc.update(
-        "UPDATE norma SET vigente_hasta = ? WHERE id = (SELECT norma_id FROM regla WHERE id = ?)",
+        "UPDATE norma SET vigente_hasta_tipo = 'FECHA', vigente_hasta_fecha = ?,"
+            + " vigente_hasta_periodo = NULL WHERE id ="
+            + " (SELECT norma_id FROM regla WHERE id = ?)",
         hasta,
         regla);
     entityManager.flush();

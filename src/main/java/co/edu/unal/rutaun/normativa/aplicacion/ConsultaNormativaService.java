@@ -27,6 +27,7 @@ import co.edu.unal.rutaun.normativa.dominio.ExpresionDeMaterias;
 import co.edu.unal.rutaun.normativa.dominio.Regla;
 import co.edu.unal.rutaun.normativa.dominio.Vigencia;
 import co.edu.unal.rutaun.normativa.persistencia.AlcanceJson;
+import co.edu.unal.rutaun.normativa.persistencia.ColumnasDeMomento;
 import co.edu.unal.rutaun.normativa.persistencia.NormaEntity;
 import co.edu.unal.rutaun.normativa.persistencia.NormaRepository;
 import co.edu.unal.rutaun.normativa.persistencia.ProgramaEntity;
@@ -389,7 +390,8 @@ public class ConsultaNormativaService implements ConsultaNormativaFacade {
                   Optional.ofNullable(norma).map(n -> aFuente(n, regla.fuente().articulo())),
                   estado,
                   esTemporal(
-                      regla.vigenciaPropia(), norma == null ? null : norma.getVigenteHasta()),
+                      regla.vigenciaPropia(),
+                      MomentoEnColumnas.aMomento(norma == null ? null : norma.getVigenteHasta())),
                   aplicaDesde(fila, norma),
                   vigenteHasta(fila, norma)));
     }
@@ -516,16 +518,28 @@ public class ConsultaNormativaService implements ConsultaNormativaFacade {
    * Fecha desde la que rige la regla: la de su vigencia propia o, si no la tiene, la de su norma.
    */
   private static Optional<LocalDate> aplicaDesde(ReglaEntity fila, NormaEntity norma) {
-    return Optional.ofNullable(fila.getVigenteDesde())
-        .or(() -> Optional.ofNullable(norma).map(NormaEntity::getAplicaDesde));
+    return fechaDe(
+        Optional.ofNullable(fila.getVigenteDesde())
+            .or(() -> Optional.ofNullable(norma).map(NormaEntity::getAplicaDesde)));
   }
 
   /**
    * Fecha hasta la que rige la regla: la de su vigencia propia o, si no la tiene, la de su norma.
    */
   private static Optional<LocalDate> vigenteHasta(ReglaEntity fila, NormaEntity norma) {
-    return Optional.ofNullable(fila.getVigenteHasta())
-        .or(() -> Optional.ofNullable(norma).map(NormaEntity::getVigenteHasta));
+    return fechaDe(
+        Optional.ofNullable(fila.getVigenteHasta())
+            .or(() -> Optional.ofNullable(norma).map(NormaEntity::getVigenteHasta)));
+  }
+
+  private static Optional<LocalDate> fechaDe(Optional<ColumnasDeMomento> columnas) {
+    return columnas
+        .map(MomentoEnColumnas::aMomento)
+        .flatMap(
+            momento ->
+                momento instanceof Momento.EnFecha enFecha
+                    ? Optional.of(enFecha.fecha())
+                    : Optional.empty());
   }
 
   private static Entrada aEntrada(ReglaEntity fila, EstadoRegla estado, NormaEntity norma) {
