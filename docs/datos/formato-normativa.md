@@ -132,7 +132,7 @@ La vigencia se representa con dos momentos: `aplicaDesde` y `vigenteHasta`. El s
 La vigencia propia de una regla usa la misma forma. Si es `null`, la regla rige con la vigencia de
 su norma.
 
-**Límite actual de la importación.** Mientras [#147](https://github.com/SamuelGomezG/RutaUN/issues/147) no calcule el estado por periodo, se rechaza una vigencia cuyo `vigenteHasta` sea un periodo o cuyo `aplicaDesde` sea un periodo del año en curso o posterior. Un periodo de inicio de un año anterior se acepta y queda vigente.
+**Límite actual de la importación.** Mientras [#147](https://github.com/SamuelGomezG/RutaUN/issues/147) no calcule el estado por periodo, se rechaza una vigencia cuyo `vigenteHasta` sea un periodo o cuyo `aplicaDesde` sea un periodo del año en curso o posterior. Un periodo de inicio de un año anterior se acepta, pero no garantiza el estado `VIGENTE`: cada regla se calcula con su vigencia efectiva (la propia, si la tiene, o la de su norma), y un `vigenteHasta` en fecha ya cumplida la deja en `YA_NO_RIGE`.
 
 ### `alcance`
 
@@ -189,7 +189,7 @@ periodo en curso. En el archivo no se escribe `estado`.
 - `destino.tipo = "REGLA"`: afecta una regla concreta; añade `objeto` a la referencia.
 - `desde`: momento opcional desde el que surte efecto.
 
-**Límite actual de la importación.** Una afectación a un artículo solo se importa si el artículo es de la misma norma. Si es de otra, se rechaza hasta que [#182](https://github.com/SamuelGomezG/RutaUN/issues/182) resuelva la norma citada.
+**Límite actual de la importación.** Una afectación a un artículo solo se importa si el artículo es de la misma norma. Si es de otra, el lector calcula su identificador a partir de la identificación de la norma citada, distinto del UUID con que se guardan las normas importadas, y la referencia no se resuelve; se rechaza hasta que [#182](https://github.com/SamuelGomezG/RutaUN/issues/182) resuelva la norma citada.
 
 ### Datos por categoría
 
