@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import co.edu.unal.rutaun.soporte.PruebaDeIntegracion;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Table;
+import jakarta.persistence.metamodel.EntityType;
 import java.time.LocalDate;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -39,6 +41,35 @@ class PersistenciaNormativaTest {
   private void vaciarMemoria() {
     em.flush();
     em.clear(); // obliga a que la lectura venga de la base de datos
+  }
+
+  /** La tabla que declara una entidad JPA, o cadena vacía si no la declara. */
+  private static String tablaDe(EntityType<?> entidad) {
+    Table tabla = entidad.getJavaType().getAnnotation(Table.class);
+    return tabla == null ? "" : tabla.name();
+  }
+
+  @Test
+  void tt04_ningunaEntidadJpaMapeaLaTablaRetirada() {
+    assertThat(em.getMetamodel().getEntities())
+        .extracting(entidad -> entidad.getJavaType().getSimpleName())
+        .doesNotContain("ConsolidadoEntity");
+    assertThat(em.getMetamodel().getEntities())
+        .extracting(PersistenciaNormativaTest::tablaDe)
+        .doesNotContain("consolidado");
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES"
+                    + " WHERE LOWER(TABLE_NAME) = 'consolidado'",
+                Long.class))
+        .isZero();
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS"
+                    + " WHERE LOWER(TABLE_NAME) = 'version_consolidado'"
+                    + " AND LOWER(COLUMN_NAME) = 'consolidado_id'",
+                Long.class))
+        .isZero();
   }
 
   private ProgramaEntity nuevoPrograma() {
