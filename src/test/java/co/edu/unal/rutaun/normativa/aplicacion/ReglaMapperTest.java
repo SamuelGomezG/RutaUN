@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import co.edu.unal.rutaun.compartido.Momento;
 import co.edu.unal.rutaun.compartido.ParteDelAnio;
 import co.edu.unal.rutaun.compartido.PeriodoAcademico;
-import co.edu.unal.rutaun.compartido.ReglaId;
 import co.edu.unal.rutaun.normativa.ClasificacionRegla;
 import co.edu.unal.rutaun.normativa.dominio.Afectacion;
 import co.edu.unal.rutaun.normativa.dominio.DatosDeRegla;
@@ -146,18 +145,20 @@ class ReglaMapperTest {
 
   @Test
   void uc07_paso5_unaAfectacionConInicioSeGuardaYSeLeeIgual() {
+    Regla afectada = ReglasDePrueba.regla(norma, new DatosDeRegla.DeOtraCategoria());
+    guardarYLeer(afectada);
     Regla conFecha =
         conAfectacion(
             new Afectacion(
                 TipoAfectacion.DEROGA,
-                Optional.of(ReglaId.nuevo()),
+                Optional.of(afectada.id()),
                 Optional.empty(),
                 Optional.of(new Momento.EnFecha(LocalDate.of(2027, 1, 1)))));
     Regla conPeriodo =
         conAfectacion(
             new Afectacion(
                 TipoAfectacion.DEROGA,
-                Optional.of(ReglaId.nuevo()),
+                Optional.of(afectada.id()),
                 Optional.empty(),
                 Optional.of(
                     new Momento.EnPeriodo(new PeriodoAcademico(2027, ParteDelAnio.PRIMERO)))));

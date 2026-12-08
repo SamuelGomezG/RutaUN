@@ -75,13 +75,7 @@ class SemillaDeSistemasTest {
       REGLAS_POR_VERSION.get(REGLAS_POR_VERSION.size() - 1);
   private static final Cifras ESPERADAS =
       new Cifras(
-          PROGRAMAS,
-          NORMAS,
-          REGLAS,
-          VERSIONES,
-          REGLAS_EN_VERSION,
-          REGLAS_POR_VERSION,
-          MATERIAS);
+          PROGRAMAS, NORMAS, REGLAS, VERSIONES, REGLAS_EN_VERSION, REGLAS_POR_VERSION, MATERIAS);
 
   private final ImportacionDeProgramasService programas;
   private final ImportacionDeNormasService normas;
