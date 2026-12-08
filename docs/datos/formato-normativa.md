@@ -405,9 +405,11 @@ Los datos de prueba no traen reglas de estructura (`MATERIA`, `AGRUPACION`, `COM
 | `regla-sin-articulo.json` | Regla sin `articulo`. | Rechazo por GM 4: toda regla necesita fuente. |
 | `datos-incompletos.json` | Regla `MATERIA` sin `creditos`. | Rechazo por el paso 6a: datos incompletos para su categoría. |
 | `temporal-del-plan.json` | Regla con `vigenciaPropia` temporal y `clasificacion: "DEL_PLAN"`. | Rechazo por la extensión 6f: una regla temporal solo puede ser informativa. |
+| `norma-temporal-con-regla-del-plan.json` | Norma con `vigenteHasta` (temporal) y regla `clasificacion: "DEL_PLAN"`. | Rechazo por la extensión 6f: la regla de una norma temporal debe ser informativa. Lo produce `ValidadorDelConsolidado` al importar, antes de guardar nada. |
 
-Los cuatro archivos son JSON sintácticamente válidos: el rechazo es semántico y lo hará el lector de
-UC07-HU03-T2.
+Los cinco archivos son JSON sintácticamente válidos: el rechazo es semántico. Los cuatro primeros
+los rechaza el lector de UC07-HU03-T2; `norma-temporal-con-regla-del-plan.json` pasa la lectura y lo
+rechaza el validador del consolidado en el servicio de importación (UC07 ext. 6f).
 
 ## Archivos de prueba y cómo ejecutarlos
 
@@ -417,9 +419,10 @@ UC07-HU03-T2.
 - Inválidos: `src/test/resources/json/invalidos/`.
 
 La prueba de contrato `FormatoNormativaTest` lee `consolidado-prueba.json` desde el classpath y
-comprueba que tiene `schemaVersion`, programa, norma y reglas, y que los inválidos son JSON
-parseables con el defecto esperado. El archivo `norma-toda-informativa.json` lo ejercita
-`ImportacionDeNormasServiceTest`, que lo importa con el lector real.
+comprueba que tiene `schemaVersion`, programa, norma y reglas, y que los cuatro inválidos del lector
+son JSON parseables con el defecto esperado. `ImportacionDeNormasServiceTest` ejerce
+`norma-temporal-con-regla-del-plan.json` (el servicio lo rechaza antes de guardar) y
+`norma-toda-informativa.json` (lo importa con el lector real).
 
 ```bash
 ./mvnw test -Dtest=FormatoNormativaTest
