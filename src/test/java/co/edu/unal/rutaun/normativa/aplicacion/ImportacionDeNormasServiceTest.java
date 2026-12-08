@@ -128,6 +128,30 @@ class ImportacionDeNormasServiceTest {
   }
 
   @Test
+  void uc07_ext4c_unaNormaYaRegistradaConDestinoReglaSeOmite() throws IOException {
+    cargarProgramas();
+    importarNorma("semilla/acuerdo-003a-2022.json");
+    long normasAntes = normasGuardadas.count();
+    long reglasAntes = reglas.count();
+    long versionesAntes = versiones.count();
+    String json =
+        leer("json/invalidos/afecta-regla-no-registrada.json")
+            .replace("\"numero\": \"994\"", "\"numero\": \"003-A\"")
+            .replace("\"anio\": 2026", "\"anio\": 2022")
+            .replace(
+                "\"organo\": \"Consejo de Facultad de Ingeniería (datos de prueba)\"",
+                "\"organo\": \"Consejo Académico\"");
+
+    ResultadoDeImportacionDeNormas resultado = importarTexto(json);
+
+    assertThat(resultado.creada()).isFalse();
+    assertThat(resultado.versionesCreadas()).isZero();
+    assertThat(normasGuardadas.count()).isEqualTo(normasAntes);
+    assertThat(reglas.count()).isEqualTo(reglasAntes);
+    assertThat(versiones.count()).isEqualTo(versionesAntes);
+  }
+
+  @Test
   void uc07_hu03_t4_laVersionNuevaConservaLasReglasDeLaAnterior() throws IOException {
     cargarProgramas();
     importarNorma("semilla/acuerdo-003a-2022.json");
