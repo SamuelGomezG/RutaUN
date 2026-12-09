@@ -109,12 +109,28 @@ class PersistenciaNormativaTest {
   }
 
   private NormaEntity nuevaNorma() {
-    return normas.save(nuevaNorma(List.of()));
+    return normas.save(
+        entidadNorma(
+            "ACUERDO",
+            "003-A",
+            2022,
+            "Consejo Superior",
+            "NACIONAL",
+            null,
+            "CONSEJO SUPERIOR",
+            List.of()));
   }
 
   private NormaEntity nuevaNorma(List<ReglaEntity> reglas) {
     return entidadNorma(
-        "ACUERDO", "003-A", 2022, "Consejo Superior", "NACIONAL", null, "CONSEJO SUPERIOR", reglas);
+        "ACUERDO",
+        "T8-" + UUID.randomUUID().toString().substring(0, 8),
+        2022,
+        "Consejo Superior",
+        "NACIONAL",
+        null,
+        "CONSEJO SUPERIOR",
+        reglas);
   }
 
   private static ReglaEntity nuevaRegla(String objeto) {
@@ -209,7 +225,7 @@ class PersistenciaNormativaTest {
     assertThat(leidas)
         .extracting(ReglaEntity::getObjeto)
         .containsExactlyInAnyOrder("Primera regla", "Segunda regla");
-    assertThat(leidas).allSatisfy(regla -> assertThat(regla.getDatos()).isEqualTo("{}"));
+    assertThat(leidas).allSatisfy(regla -> assertThat(regla.getDatos()).isEqualTo(sinDatos()));
   }
 
   @Test
