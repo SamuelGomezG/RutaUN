@@ -16,6 +16,7 @@ import co.edu.unal.rutaun.normativa.dominio.Regla;
 import co.edu.unal.rutaun.normativa.dominio.TipoAfectacion;
 import co.edu.unal.rutaun.normativa.dominio.Vigencia;
 import co.edu.unal.rutaun.normativa.persistencia.DatosDeReglaJson;
+import co.edu.unal.rutaun.normativa.persistencia.NormaEntity;
 import co.edu.unal.rutaun.normativa.persistencia.NormaRepository;
 import co.edu.unal.rutaun.normativa.persistencia.ReglaEntity;
 import co.edu.unal.rutaun.soporte.PruebaDeIntegracion;
@@ -156,7 +157,6 @@ class ReglaMapperTest {
   void uc07_paso5_unaAfectacionConInicioSeGuardaYSeLeeIgual() {
     Norma norma = ReglasDePrueba.normaNueva();
     Regla afectada = ReglasDePrueba.regla(norma, new DatosDeRegla.DeOtraCategoria());
-    guardarYLeer(norma, afectada);
     Regla conFecha =
         conAfectacion(
             norma,
@@ -174,9 +174,14 @@ class ReglaMapperTest {
                 Optional.empty(),
                 Optional.of(
                     new Momento.EnPeriodo(new PeriodoAcademico(2027, ParteDelAnio.PRIMERO)))));
+    normas.save(NormaMapper.aEntidad(norma, List.of(afectada, conFecha, conPeriodo)));
+    normasGuardadas.add(norma.id().valor());
+    reglasGuardadas.add(afectada.id().valor());
+    reglasGuardadas.add(conFecha.id().valor());
+    reglasGuardadas.add(conPeriodo.id().valor());
 
-    assertThat(guardarYLeer(norma, conFecha)).usingRecursiveComparison().isEqualTo(conFecha);
-    assertThat(guardarYLeer(norma, conPeriodo)).usingRecursiveComparison().isEqualTo(conPeriodo);
+    assertThat(leer(norma, conFecha)).usingRecursiveComparison().isEqualTo(conFecha);
+    assertThat(leer(norma, conPeriodo)).usingRecursiveComparison().isEqualTo(conPeriodo);
   }
 
   @Test
@@ -207,13 +212,17 @@ class ReglaMapperTest {
     normasGuardadas.add(norma.id().valor());
     reglasGuardadas.add(regla.id().valor());
     normas.save(NormaMapper.aEntidad(norma, List.of(regla)));
+    return leer(norma, regla);
+  }
+
+  private Regla leer(Norma norma, Regla regla) {
     NormaId normaId = norma.id();
     UUID reglaId = regla.id().valor();
     return transaccion.execute(
         estado -> {
+          NormaEntity leida = normas.findById(normaId.valor()).orElseThrow();
           ReglaEntity fila =
-              normas.findDeLasReglas(List.of(reglaId)).stream()
-                  .flatMap(contenedora -> contenedora.getReglas().stream())
+              leida.getReglas().stream()
                   .filter(guardada -> guardada.getId().equals(reglaId))
                   .findFirst()
                   .orElseThrow();
