@@ -3,10 +3,10 @@ package co.edu.unal.rutaun.plandecarrera.dominio;
 import co.edu.unal.rutaun.plandecarrera.Plan;
 import java.util.List;
 
-/** Plan de la malla estándar adaptado a los topes del spike y sus mutaciones. */
-final class PlanEstandar {
+/** Plan de la malla estándar y sus mutaciones, solo para las pruebas. */
+final class PlanEstandarDePrueba {
 
-  private PlanEstandar() {}
+  private PlanEstandarDePrueba() {}
 
   private static final List<List<String>> SEMESTRES =
       List.of(
@@ -36,7 +36,8 @@ final class PlanEstandar {
         semestre[indice] = s + 1;
       }
     }
-    return reconstruir(modelo, semestre, BLOQUES.clone(), modelo.asignacionInicial());
+    return ReconstructorDePlan.reconstruir(
+        modelo, semestre, BLOQUES.clone(), modelo.asignacionInicial());
   }
 
   public static Plan intercambiar(
@@ -47,7 +48,8 @@ final class PlanEstandar {
     int temporal = semestre[a];
     semestre[a] = semestre[b];
     semestre[b] = temporal;
-    return reconstruir(modelo, semestre, base.bloquePorSemestre().clone(), base.asignacion());
+    return ReconstructorDePlan.reconstruir(
+        modelo, semestre, base.bloquePorSemestre().clone(), base.asignacion());
   }
 
   public static Plan quitarYAgregarBloque(
@@ -56,57 +58,7 @@ final class PlanEstandar {
     int[] bloque = base.bloquePorSemestre().clone();
     semestrePorMateria[indice(modelo, codigoQuitado)] = -1;
     bloque[semestre] += creditosExtra;
-    return reconstruir(modelo, semestrePorMateria, bloque, base.asignacion());
-  }
-
-  public static Plan reconstruir(
-      ModeloDeCalculo modelo, int[] semestre, int[] bloque, int[] asignacionBase) {
-    final int n = modelo.cantidadMaterias();
-    int k = 0;
-    for (int valor : semestre) {
-      k = Math.max(k, valor);
-    }
-    for (int s = 1; s < bloque.length; s++) {
-      if (bloque[s] > 0) {
-        k = Math.max(k, s);
-      }
-    }
-    if (bloque.length != k + 1) {
-      bloque = java.util.Arrays.copyOf(bloque, k + 1);
-    }
-    int[] asignacion = asignacionBase.clone();
-    int[] creditosPorSemestre = new int[k + 1];
-    int marcados = 0;
-    int creditosOptativas = 0;
-    for (int s = 1; s <= k; s++) {
-      creditosPorSemestre[s] = bloque[s];
-      if (creditosPorSemestre[s] < modelo.minimoPorPeriodo()) {
-        marcados++;
-      }
-    }
-    for (int i = 0; i < n; i++) {
-      if (semestre[i] <= 0) {
-        continue;
-      }
-      if (asignacion[i] < 0) {
-        int[] grupos = modelo.gruposDeMateria(i);
-        if (grupos.length > 0) {
-          asignacion[i] = grupos[0];
-        }
-      }
-      creditosPorSemestre[semestre[i]] += modelo.creditos(i);
-      if (!modelo.requeridas().contiene(i)) {
-        creditosOptativas += modelo.creditos(i);
-      }
-    }
-    marcados = 0;
-    for (int s = 1; s <= k; s++) {
-      if (creditosPorSemestre[s] < modelo.minimoPorPeriodo()) {
-        marcados++;
-      }
-    }
-    return new Plan(
-        k, semestre, asignacion, bloque, marcados, creditosOptativas, creditosPorSemestre);
+    return ReconstructorDePlan.reconstruir(modelo, semestrePorMateria, bloque, base.asignacion());
   }
 
   private static int indice(ModeloDeCalculo modelo, String codigo) {
