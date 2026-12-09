@@ -158,7 +158,11 @@ class NormaMapperTest {
                 TipoAlcance.TODOS, Set.of(), Set.of(), Set.of(), "Aplica a todos los programas."));
     Norma mixta =
         Norma.registrar(
-            new IdentificacionNorma(TipoNorma.RESOLUCION, numeroUnico(), 2026, "Vicerrectoría"),
+            new IdentificacionNorma(
+                TipoNorma.RESOLUCION,
+                numeroUnico(),
+                2026,
+                new Organo("Vicerrectoría", NivelDeOrgano.SEDE, Optional.empty())),
             TipoDeEfecto.BASE,
             LocalDate.of(2026, 2, 1),
             new Vigencia(

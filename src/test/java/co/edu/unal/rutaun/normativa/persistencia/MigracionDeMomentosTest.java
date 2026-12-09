@@ -30,7 +30,11 @@ class MigracionDeMomentosTest {
     UUID regla = UUID.randomUUID();
     insertarNormaYReglaConFechas(norma, regla);
 
-    Flyway.configure().dataSource(url, "sa", "").load().migrate();
+    Flyway.configure()
+        .dataSource(url, "sa", "")
+        .target(MigrationVersion.fromVersion("3"))
+        .load()
+        .migrate();
 
     try (Connection conexion = DriverManager.getConnection(url, "sa", "");
         PreparedStatement consultar =
