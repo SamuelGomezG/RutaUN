@@ -139,8 +139,10 @@ class ImportacionDeNormasServiceTest {
             .replace("\"numero\": \"994\"", "\"numero\": \"003-A\"")
             .replace("\"anio\": 2026", "\"anio\": 2022")
             .replace(
-                "\"organo\": \"Consejo de Facultad de Ingeniería (datos de prueba)\"",
-                "\"organo\": \"Consejo Académico\"");
+                "\"organo\": { \"nombre\": \"Consejo de Facultad de Ingeniería (datos de prueba)\","
+                    + " \"nivel\": \"FACULTAD\", \"facultad\": \"ING\" }",
+                "\"organo\": { \"nombre\": \"Consejo Académico\", \"nivel\": \"NACIONAL\","
+                    + " \"facultad\": null }");
 
     ResultadoDeImportacionDeNormas resultado = importarTexto(json);
 
@@ -417,13 +419,14 @@ class ImportacionDeNormasServiceTest {
           "programa": {
             "codigoSia": "2879",
             "nombre": "Ingeniería de Sistemas y Computación",
-            "facultad": "Ingeniería"
+            "facultad": "Ingeniería",
+            "codigoFacultad": "ING"
           },
           "norma": {
             "tipo": "CIRCULAR",
             "numero": "98",
             "anio": 2026,
-            "organo": "Vicerrectoría Académica (datos de prueba)",
+            "organo": { "nombre": "Vicerrectoría Académica (datos de prueba)", "nivel": "SEDE", "facultad": null },
             "tipoDeEfecto": "BASE",
             "fechaExpedicion": "2026-01-15",
             "vigencia": {
@@ -461,7 +464,7 @@ class ImportacionDeNormasServiceTest {
         "ACUERDO",
         "003-A",
         2022,
-        "Consejo Académico",
+        organoJson("Consejo Académico", "NACIONAL", null),
         "Afecta un artículo de otra norma (datos de prueba)",
         "Regla ficticia que afecta el artículo 7 del Acuerdo 003-A (datos de prueba).");
   }
@@ -471,7 +474,7 @@ class ImportacionDeNormasServiceTest {
         "CIRCULAR",
         "98",
         2026,
-        "Vicerrectoría Académica (datos de prueba)",
+        organoJson("Vicerrectoría Académica (datos de prueba)", "SEDE", null),
         "Afecta un artículo de la misma norma (datos de prueba)",
         "Regla ficticia que afecta el artículo 7 de su propia norma (datos de prueba).");
   }
@@ -490,13 +493,14 @@ class ImportacionDeNormasServiceTest {
           "programa": {
             "codigoSia": "2879",
             "nombre": "Ingeniería de Sistemas y Computación",
-            "facultad": "Ingeniería"
+            "facultad": "Ingeniería",
+            "codigoFacultad": "ING"
           },
           "norma": {
             "tipo": "CIRCULAR",
             "numero": "98",
             "anio": 2026,
-            "organo": "Vicerrectoría Académica (datos de prueba)",
+            "organo": { "nombre": "Vicerrectoría Académica (datos de prueba)", "nivel": "SEDE", "facultad": null },
             "tipoDeEfecto": "BASE",
             "fechaExpedicion": "2026-01-15",
             "vigencia": {
@@ -528,7 +532,7 @@ class ImportacionDeNormasServiceTest {
                     "tipo": "%s",
                     "numero": "%s",
                     "anio": %d,
-                    "organo": "%s"
+                    "organo": %s
                   },
                   "articulo": "art. 7"
                 },
@@ -540,6 +544,16 @@ class ImportacionDeNormasServiceTest {
         }
         """;
     return json.formatted(objeto, enunciado, tipoNorma, numeroNorma, anioNorma, organoNorma);
+  }
+
+  private static String organoJson(String nombre, String nivel, String facultad) {
+    return "{ \"nombre\": \""
+        + nombre
+        + "\", \"nivel\": \""
+        + nivel
+        + "\", \"facultad\": "
+        + (facultad == null ? "null" : "\"" + facultad + "\"")
+        + " }";
   }
 
   private enum CasoDePeriodo {
