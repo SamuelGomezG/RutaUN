@@ -142,6 +142,28 @@ class CalculoDelPlanTest {
     assertThat(calculado.plan().huella()).isEqualTo(huella);
   }
 
+  @ParameterizedTest
+  @CsvSource({
+    "E0,T1", "E0,T2", "E0,T3", "E1,T1", "E1,T2", "E1,T4", "E2,T2", "E2,T3", "E3,T2", "E4,T2",
+    "E4,T3"
+  })
+  void tt08_todoPlanCalculadoPasaElVerificador(String idEscenario, String idTope) {
+    ModeloDeCalculo modelo = new ModeloDeCalculo(malla, ModeloDeCalculo.Configuracion.vacia());
+    Tope tope = tope(idTope);
+    CalculoDelPlanPorFijacionSucesiva calculo =
+        new CalculoDelPlanPorFijacionSucesiva(
+            modelo, escenario(idEscenario), tope, new Cancelacion(30_000));
+
+    ResultadoCalculo resultado = calculo.calcular();
+
+    assertThat(resultado).isInstanceOf(ResultadoCalculo.Calculado.class);
+    ResultadoCalculo.Calculado calculado = (ResultadoCalculo.Calculado) resultado;
+    assertThat(
+            new VerificadorDePlan(modelo)
+                .verificar(calculado.plan(), calculo.a0(), calculo.libreInicial(), tope))
+        .isEmpty();
+  }
+
   @Test
   void s3_plazoVencidoDevuelveTiempoAgotado() {
     ModeloDeCalculo modelo = new ModeloDeCalculo(malla, ModeloDeCalculo.Configuracion.vacia());
