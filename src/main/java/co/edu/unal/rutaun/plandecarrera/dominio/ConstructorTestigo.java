@@ -257,7 +257,7 @@ final class ConstructorTestigo {
       return null;
     }
     Plan plan =
-        PlanEstandar.reconstruir(modelo, semestre, Arrays.copyOf(bloque, k + 1), asignacion);
+        ReconstructorDePlan.reconstruir(modelo, semestre, Arrays.copyOf(bloque, k + 1), asignacion);
     List<String> errores = new VerificadorDePlan(modelo).verificar(plan, a0, libreInicial, tope);
     return errores.isEmpty() ? plan : null;
   }

@@ -35,7 +35,8 @@ final class PlanOptimizador {
           return null;
         }
         semestre[materia] = s;
-        Plan candidato = PlanEstandar.reconstruir(modelo, semestre, bloque, actual.asignacion());
+        Plan candidato =
+            ReconstructorDePlan.reconstruir(modelo, semestre, bloque, actual.asignacion());
         if (candidato.k() <= k
             && candidato.marcados() <= maxMarcados
             && esValido(modelo, candidato, a0, libreInicial, tope)) {
@@ -99,7 +100,7 @@ final class PlanOptimizador {
         }
         nuevo[s] = b;
         Plan candidato =
-            PlanEstandar.reconstruir(
+            ReconstructorDePlan.reconstruir(
                 modelo, actual.semestrePorMateria().clone(), nuevo, actual.asignacion());
         if (candidato.marcados() <= maxMarcados
             && esValido(modelo, candidato, a0, libreInicial, tope)) {
