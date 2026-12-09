@@ -8,7 +8,8 @@ package co.edu.unal.rutaun.plandecarrera.dominio;
  * bucles internos multiplicó por 5,5 el tiempo del cálculo. El ritmo lo decide solo esta clase.
  *
  * <p>El contador no es {@code volatile}: cada instancia la consulta un solo hilo, el del cálculo.
- * Desde otro hilo solo se llama a {@link #cancelar()}, que escribe la bandera {@code volatile}.
+ * Desde otro hilo solo se llama a {@link #cancelar()}, que escribe la bandera {@code volatile}. Una
+ * interrupción del hilo también cancela: es lo que hace efectivo el plazo de la envoltura.
  */
 final class Cancelacion {
 
@@ -23,7 +24,8 @@ final class Cancelacion {
   }
 
   public boolean cancelado() {
-    if (cancelado) {
+    if (cancelado || Thread.currentThread().isInterrupted()) {
+      cancelado = true;
       return true;
     }
     if (llamadasDesdeLaLectura == 0 && System.nanoTime() - plazoNanos >= 0) {
