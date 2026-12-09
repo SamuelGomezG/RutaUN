@@ -12,13 +12,14 @@ depends_on:
 
 Antes de escribir una migración o una consulta, al revisar qué dejó guardado una carga de normativa y al demostrar un cambio con una consulta sobre la base. Para la forma del archivo que **entra**, ve a [`formato-normativa.md`](formato-normativa.md).
 
-Este documento es **derivado**: la fuente del esquema son las migraciones de `src/main/resources/db/migration/`. Describe las tablas como están hoy, tras `V6`; si difiere de las migraciones, mandan ellas. Las cifras y las consultas se ejecutaron el 12 de noviembre de 2026 sobre una base nueva cargada con la semilla.
+Este documento es **derivado**: la fuente del esquema son las migraciones de `src/main/resources/db/migration/`. Describe las tablas como están hoy, tras `V7`; si difiere de las migraciones, mandan ellas. Las cifras y las consultas se ejecutaron el 12 de noviembre de 2026 sobre una base nueva cargada con la semilla.
 
 ## Tablas y relaciones
 
 ```mermaid
 erDiagram
     programa ||--o{ version_consolidado : "tiene"
+    programa ||--o{ avance_libre_eleccion : "guarda avances de"
     version_consolidado ||--o{ regla_en_version : "contiene"
     regla ||--o{ regla_en_version : "aparece en"
     norma ||--o{ regla : "trae"
@@ -87,9 +88,18 @@ erDiagram
         INT conteo
         BOOLEAN atendido
     }
+    avance_libre_eleccion {
+        UUID id PK
+        UUID estudiante_id
+        UUID programa_id
+        INT creditos_aprobados
+        INT creditos_en_curso
+        VARCHAR periodo_en_curso
+        INT version_consolidado
+    }
 ```
 
-El diagrama muestra las columnas principales; la lista completa está en las migraciones. `materia` e `incidente` no tienen llaves foráneas. Guardar no sobrescribe: guardar como nueva una fila cuyo `id` (o `codigo`, en `materia`) ya existe falla por la llave primaria, y la fila queda como estaba. Para cambiar una fila, se lee y se modifica la entidad leída ([#140](https://github.com/SamuelGomezG/RutaUN/issues/140)).
+El diagrama muestra las columnas principales; la lista completa está en las migraciones. `materia`, `incidente` y `avance_libre_eleccion` no tienen llaves foráneas: sus identificadores se referencian por valor. Guardar no sobrescribe: guardar como nueva una fila cuyo `id` (o `codigo`, en `materia`) ya existe falla por la llave primaria, y la fila queda como estaba. Para cambiar una fila, se lee y se modifica la entidad leída ([#140](https://github.com/SamuelGomezG/RutaUN/issues/140)).
 
 | Tabla | Una fila es | Lo que la base garantiza | Notas |
 | --- | --- | --- | --- |
@@ -100,6 +110,7 @@ El diagrama muestra las columnas principales; la lista completa está en las mig
 | `regla_en_version` | Que una regla está en una versión, y con qué estado | Única por `version_id` y `regla_id` | `estado` es `VIGENTE`, `PROGRAMADA` o `YA_NO_RIGE`. Una versión lleva las reglas de la anterior más las de la norma incorporada, así que una misma regla tiene una fila por cada versión en que está |
 | `materia` | Una materia del catálogo: código y créditos | Solo la llave primaria | La importación registra las materias nuevas de las reglas de materia y rechaza un código con otros créditos (UC07 ext. 6d). El nombre vive en la regla |
 | `incidente` | Un grupo de incidentes iguales sin atender | Solo la llave primaria | `conteo`, `primera_fecha` y `ultima_fecha` resumen las ocurrencias. `programa_id` y `version_consolidado` son nulos en un incidente interno |
+| `avance_libre_eleccion` | Los créditos de libre elección de un estudiante en su programa (UC03-HU03) | Único por `estudiante_id` y `programa_id`; los créditos no son negativos y los en curso van con su periodo | Solo el dueño lo ve y lo modifica (I5). `creditos_aprobados` es un entero no negativo; `creditos_en_curso` y `periodo_en_curso` van juntos; `version_consolidado` es la versión vigente al registrar, o nula si no había consolidado. Cada registro reemplaza los créditos aprobados o en curso; solo la materia fuera de la malla suma |
 
 Una base de desarrollo creada antes de #149 no se puede migrar: el nivel del órgano y el código de la facultad no se deducen de sus datos. Hay que borrar `data/` y volver a arrancar con el perfil `dev`.
 
@@ -131,6 +142,7 @@ Tres cosas que no se deducen del esquema:
 | `db/migration/V4__alinear_con_el_diseno.sql` | Restricciones de unicidad y llaves foráneas, el día de la versión automática y el retiro de `consolidado` |
 | `db/migration/V5__organo_y_facultad.sql` | El código de la facultad del programa; el órgano de la norma por nombre, nivel, facultad y clave; las restricciones del órgano |
 | `db/migration/V6__columnas_json.sql` | Convierte `regla.datos`, `norma.alcance_detalle`, `version_consolidado.cambios` e `incidente.elementos` a `JSON` |
+| `db/migration/V7__avance_libre_eleccion.sql` | Crea `avance_libre_eleccion`, con un solo avance por par estudiante/programa (UC03-HU03) |
 | `src/test/resources/db/humo/V0__humo.sql` | La tabla `humo`. Solo existe con el perfil `test` |
 
 Flyway registra lo aplicado en la tabla `flyway_schema_history`. Cómo agregar una migración está en [`recetas.md`](../proceso/recetas.md).
@@ -141,7 +153,6 @@ Antes de apoyarte en un detalle de una tabla, revisa si uno de estos issues lo c
 
 | Issue | Qué cambia |
 | --- | --- |
-| [#143](https://github.com/SamuelGomezG/RutaUN/issues/143) | Un repositorio por raíz, sin borrado del historial |
 | [#167](https://github.com/SamuelGomezG/RutaUN/issues/167), [#168](https://github.com/SamuelGomezG/RutaUN/issues/168) y [#169](https://github.com/SamuelGomezG/RutaUN/issues/169) | Cómo se agrupan los incidentes y qué pasa con dos registros simultáneos |
 
 ## Qué deja la semilla
@@ -157,6 +168,7 @@ Con una base nueva y el perfil `dev`:
 | `regla_en_version` | 880 |
 | `materia` | 105 |
 | `incidente` | 0 |
+| `avance_libre_eleccion` | 0 |
 
 Las cinco versiones salen del orden en que se cargan los archivos ([`entorno-y-configuracion.md`](../proceso/entorno-y-configuracion.md), «Qué hace el arranque»):
 

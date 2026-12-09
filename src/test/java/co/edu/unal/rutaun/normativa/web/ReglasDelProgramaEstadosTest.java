@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import co.edu.unal.rutaun.compartido.CodigoMateria;
+import co.edu.unal.rutaun.compartido.Creditos;
 import co.edu.unal.rutaun.compartido.EstadoRegla;
 import co.edu.unal.rutaun.compartido.ProgramaId;
 import co.edu.unal.rutaun.compartido.ReglaId;
@@ -155,6 +156,11 @@ class ReglasDelProgramaEstadosTest {
         @Override
         public Optional<RestriccionesDeMateriaVista> restriccionesDe(
             ProgramaId programa, CodigoMateria materia) {
+          return Optional.empty();
+        }
+
+        @Override
+        public Optional<Creditos> exigenciaDeLibreEleccion(ProgramaId programa) {
           return Optional.empty();
         }
       };
