@@ -2,10 +2,12 @@ package co.edu.unal.rutaun.plandecarrera.dominio;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import co.edu.unal.rutaun.plandecarrera.CalculoDelPlanConPlazo;
 import co.edu.unal.rutaun.plandecarrera.Plan;
 import co.edu.unal.rutaun.plandecarrera.ResultadoCalculo;
 import co.edu.unal.rutaun.plandecarrera.Tope;
 import java.nio.file.Path;
+import java.time.Duration;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -181,6 +183,20 @@ class CalculoDelPlanTest {
             modelo, escenario("E0"), tope("T5"), new Cancelacion(2_000));
     long inicio = System.nanoTime();
     ResultadoCalculo resultado = calculo.calcular();
+    long ms = (System.nanoTime() - inicio) / 1_000_000L;
+    assertThat(resultado).isInstanceOf(ResultadoCalculo.TiempoAgotado.class);
+    assertThat(ms).isLessThan(2_500L);
+  }
+
+  @Test
+  void s3_elPlazoDeDosSegundosSeRespetaConLaEnvoltura() {
+    ModeloDeCalculo modelo = new ModeloDeCalculo(malla, ModeloDeCalculo.Configuracion.vacia());
+    CalculoDelPlanPorFijacionSucesiva calculo =
+        new CalculoDelPlanPorFijacionSucesiva(
+            modelo, escenario("E0"), tope("T5"), new Cancelacion(2_000));
+    long inicio = System.nanoTime();
+    ResultadoCalculo resultado =
+        new CalculoDelPlanConPlazo(calculo, Duration.ofSeconds(2)).calcular();
     long ms = (System.nanoTime() - inicio) / 1_000_000L;
     assertThat(resultado).isInstanceOf(ResultadoCalculo.TiempoAgotado.class);
     assertThat(ms).isLessThan(2_500L);
