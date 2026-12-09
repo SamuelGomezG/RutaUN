@@ -3,6 +3,7 @@ package co.edu.unal.rutaun.normativa.aplicacion;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import co.edu.unal.rutaun.compartido.CodigoMateria;
+import co.edu.unal.rutaun.compartido.Creditos;
 import co.edu.unal.rutaun.compartido.EstadoRegla;
 import co.edu.unal.rutaun.compartido.EventoDeDominio;
 import co.edu.unal.rutaun.compartido.ProgramaId;
@@ -85,6 +86,11 @@ class ConsultaDeReglasOrchestratorTest {
     public Optional<RestriccionesDeMateriaVista> restriccionesDe(
         ProgramaId programa, CodigoMateria materia) {
       return Optional.empty();
+    }
+
+    @Override
+    public Optional<Creditos> exigenciaDeLibreEleccion(ProgramaId programa) {
+      return base.exigenciaDeLibreEleccion(programa);
     }
   }
 
@@ -178,6 +184,11 @@ class ConsultaDeReglasOrchestratorTest {
           @Override
           public Optional<RestriccionesDeMateriaVista> restriccionesDe(
               ProgramaId programa, CodigoMateria materia) {
+            return Optional.empty();
+          }
+
+          @Override
+          public Optional<Creditos> exigenciaDeLibreEleccion(ProgramaId programa) {
             return Optional.empty();
           }
         };

@@ -1,6 +1,7 @@
 package co.edu.unal.rutaun.normativa.aplicacion;
 
 import co.edu.unal.rutaun.compartido.CodigoMateria;
+import co.edu.unal.rutaun.compartido.Creditos;
 import co.edu.unal.rutaun.compartido.EstadoRegla;
 import co.edu.unal.rutaun.compartido.Momento;
 import co.edu.unal.rutaun.compartido.NormaId;
@@ -340,6 +341,42 @@ public class ConsultaNormativaService implements ConsultaNormativaFacade {
             nombres.get(materia),
             restricciones,
             noCursable));
+  }
+
+  @Override
+  public Optional<Creditos> exigenciaDeLibreEleccion(ProgramaId programa) {
+    ArgumentChecks.obligatorio(programa, "programa");
+    Optional<VersionEntity> encontrada =
+        versiones.findTopByProgramaIdOrderByNumeroDesc(programa.valor());
+    if (encontrada.isEmpty()) {
+      return Optional.empty();
+    }
+    VersionEntity version = encontrada.get();
+    Map<UUID, EstadoRegla> estados = new HashMap<>();
+    for (ReglaEnVersionEntity fila : version.getReglasEnVersion()) {
+      EstadoRegla estado = EstadoRegla.valueOf(fila.getEstado());
+      if (seMuestra(estado)) {
+        estados.put(fila.getReglaId(), estado);
+      }
+    }
+    Map<UUID, ReglaEntity> reglasPorId = new HashMap<>();
+    Map<UUID, NormaEntity> normaDeLaRegla = new HashMap<>();
+    for (NormaEntity norma : normas.findDeLasReglas(estados.keySet())) {
+      agregarReglas(norma, reglasPorId, normaDeLaRegla);
+    }
+    for (UUID idRegla : estados.keySet()) {
+      ReglaEntity fila = reglasPorId.get(idRegla);
+      NormaEntity norma = normaDeLaRegla.get(idRegla);
+      if (fila == null || norma == null) {
+        continue;
+      }
+      Regla regla = ReglaMapper.aDominio(fila, new NormaId(norma.getId()));
+      if (regla.datos() instanceof DatosDeRegla.DeComponente datos
+          && datos.componente() instanceof ComponenteDeLibreEleccion componente) {
+        return Optional.of(componente.exigencia().exigidos());
+      }
+    }
+    return Optional.empty();
   }
 
   /**
